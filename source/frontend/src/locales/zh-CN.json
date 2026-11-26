@@ -861,5 +861,6 @@
 "Hide release notes": "隐藏发行说明",
 "Loading…": "正在加载…",
 "Couldn't load the release notes": "无法加载发行说明",
-"This release has no notes.": "此版本没有说明。"
+"This release has no notes.": "此版本没有说明。",
+"Scripting guide and API reference": "脚本指南和 API 参考"
 }

@@ -1281,7 +1281,8 @@ export function openSettings(startTab) {
       card("Script plugins", "Your own JavaScript plugins and mIRC scripts from the plugins folder.", `
       ${check("pScripts", plug.scriptsEnabled, "Run JavaScript (.js) and mIRC (.mrc) scripts from the plugins folder")}
       <div style="display:flex;gap:8px;margin-top:8px"><button class="btn sm desktop-only" id="pOpen">Open data folder</button><button class="btn sm" id="pReload">Reload plugins</button><span class="muted" id="pReloadOut" style="align-self:center;font-size:12px"></span></div>
-      <div class="hint" style="margin-top:10px">See <code>plugins/_example.js</code> for the JavaScript API (on, reply, say, httpGet…) and <code>plugins/_example.mrc</code> for mIRC scripts. Type <code>/reload</code> after changing a file.</div>`, "desktop-only");
+      <div style="margin-top:12px"><a href="#" id="pGuide" style="font-weight:600">Scripting guide and API reference</a></div>
+      <div class="hint" style="margin-top:6px">See <code>plugins/_example.js</code> for the JavaScript API (on, reply, say, httpGet…) and <code>plugins/_example.mrc</code> for mIRC scripts. Type <code>/reload</code> after changing a file.</div>`, "desktop-only");
     const drawUc = () => {
       $("ucList").innerHTML = plug.urlCommands.map((u, i) => `
         <div class="urlcmd" data-i="${i}">
@@ -1327,6 +1328,7 @@ export function openSettings(startTab) {
       out.textContent = ((await Go.TestMusic(readMusic())) || []).join("\n");
     };
     $("pOpen").onclick = () => Go.OpenDataFolder();
+    $("pGuide").onclick = (e) => { e.preventDefault(); Go.OpenURL("https://irchatterbox.com/scripting.html"); };
     $("pReload").onclick = async () => ($("pReloadOut").textContent = await Go.ReloadPlugins());
   }
 

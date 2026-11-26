@@ -861,5 +861,6 @@
 "Hide release notes": "Nascondi le note di rilascio",
 "Loading…": "Caricamento…",
 "Couldn't load the release notes": "Impossibile caricare le note di rilascio",
-"This release has no notes.": "Questa versione non ha note."
+"This release has no notes.": "Questa versione non ha note.",
+"Scripting guide and API reference": "Guida agli script e riferimento API"
 }

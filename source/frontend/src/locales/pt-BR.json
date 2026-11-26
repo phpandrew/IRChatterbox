@@ -861,5 +861,6 @@
 "Hide release notes": "Ocultar as notas da versão",
 "Loading…": "Carregando…",
 "Couldn't load the release notes": "Não foi possível carregar as notas da versão",
-"This release has no notes.": "Esta versão não tem notas."
+"This release has no notes.": "Esta versão não tem notas.",
+"Scripting guide and API reference": "Guia de scripts e referência da API"
 }

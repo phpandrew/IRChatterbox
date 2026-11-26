@@ -861,5 +861,6 @@
 "Hide release notes": "Скрыть примечания к выпуску",
 "Loading…": "Загрузка…",
 "Couldn't load the release notes": "Не удалось загрузить примечания к выпуску",
-"This release has no notes.": "У этого выпуска нет примечаний."
+"This release has no notes.": "У этого выпуска нет примечаний.",
+"Scripting guide and API reference": "Руководство по скриптам и справочник API"
 }

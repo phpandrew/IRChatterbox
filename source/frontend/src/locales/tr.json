@@ -861,5 +861,6 @@
 "Hide release notes": "Sürüm notlarını gizle",
 "Loading…": "Yükleniyor…",
 "Couldn't load the release notes": "Sürüm notları yüklenemedi",
-"This release has no notes.": "Bu sürümün notu yok."
+"This release has no notes.": "Bu sürümün notu yok.",
+"Scripting guide and API reference": "Betik rehberi ve API başvurusu"
 }
