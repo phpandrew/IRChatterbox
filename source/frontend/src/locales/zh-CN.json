@@ -868,5 +868,19 @@
 "Logins and passwords": "登录信息和密码",
 "Server passwords, SASL and NickServ logins, bouncer logins, channel keys and connect commands, so your other devices sign in by themselves. Needs Servers and channels.": "服务器密码、SASL 和 NickServ 登录、bouncer 登录、频道密钥和连接命令，让你的其他设备自动登录。需要开启“服务器和频道”。",
 "Sync logins and passwords?\n\nServer passwords, SASL and NickServ logins, bouncer logins, channel keys and connect commands will be encrypted on this device with your sync code and uploaded, so your other devices can sign in by themselves.\n\nThe server can't read them, but anyone who has your sync code and can sign in to your account could. Only turn this on if your sync code is kept somewhere safe.": "同步登录信息和密码？\n\n服务器密码、SASL 和 NickServ 登录、bouncer 登录、频道密钥和连接命令会在本设备上用你的同步码加密后上传，让你的其他设备自动登录。\n\n服务器无法读取它们，但任何拥有你的同步码并能登录你账户的人都可以。只有在同步码妥善保管的情况下才开启此项。",
-"Never synced: the keys for encrypted bouncer history, client certificates, proxies, folders, sound files, window size, start-up and tray settings.": "从不同步：加密 bouncer 历史记录的密钥、客户端证书、代理、文件夹、声音文件、窗口大小、启动和托盘设置。"
+"Never synced: the keys for encrypted bouncer history, client certificates, proxies, folders, sound files, window size, start-up and tray settings.": "从不同步：加密 bouncer 历史记录的密钥、客户端证书、代理、文件夹、声音文件、窗口大小、启动和托盘设置。",
+"Replace this certificate?": "替换此证书？",
+"Delete this image?": "删除这张图片？",
+"Clear the list of uploaded images?": "清空已上传图片列表？",
+"Sync logins and passwords?": "同步登录信息和密码？",
+"Stop syncing on this device?": "在此设备上停止同步？",
+"Services that know its fingerprint won't recognise the new one until you add it again.": "知道其指纹的服务在你重新添加之前不会识别新证书。",
+"It will be deleted from {0}, and links to it will stop working.": "它将从 {0} 删除，指向它的链接将失效。",
+"The images stay on their hosts, and you won't be able to delete them from here.": "图片仍保留在托管服务上，你将无法再从这里删除它们。",
+"Its settings stay as they are, and your other devices keep syncing with each other.": "它的设置保持不变，你的其他设备会继续相互同步。",
+"Replace": "替换",
+"Sync logins": "同步登录信息",
+"Stop syncing": "停止同步",
+"OK": "确定",
+"Server passwords, SASL and NickServ logins, bouncer logins, channel keys and connect commands will be encrypted on this device with your sync code and uploaded, so your other devices can sign in by themselves.\n\nThe server can't read them, but anyone who has your sync code and can sign in to your account could. Only turn this on if your sync code is kept somewhere safe.": "服务器密码、SASL 和 NickServ 登录、bouncer 登录、频道密钥和连接命令会在本设备上用你的同步码加密后上传，让你的其他设备自动登录。\n\n服务器无法读取它们，但任何拥有你的同步码并能登录你账户的人都可以。只有在同步码妥善保管的情况下才开启此项。"
 }

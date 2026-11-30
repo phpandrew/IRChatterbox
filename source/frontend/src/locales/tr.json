@@ -868,5 +868,19 @@
 "Logins and passwords": "Girişler ve parolalar",
 "Server passwords, SASL and NickServ logins, bouncer logins, channel keys and connect commands, so your other devices sign in by themselves. Needs Servers and channels.": "Sunucu parolaları, SASL ve NickServ girişleri, bouncer girişleri, kanal anahtarları ve bağlanınca çalışan komutlar; böylece diğer cihazlarınız kendiliğinden giriş yapar. Sunucular ve kanallar gerekir.",
 "Sync logins and passwords?\n\nServer passwords, SASL and NickServ logins, bouncer logins, channel keys and connect commands will be encrypted on this device with your sync code and uploaded, so your other devices can sign in by themselves.\n\nThe server can't read them, but anyone who has your sync code and can sign in to your account could. Only turn this on if your sync code is kept somewhere safe.": "Girişler ve parolalar eşitlensin mi?\n\nSunucu parolaları, SASL ve NickServ girişleri, bouncer girişleri, kanal anahtarları ve bağlanınca çalışan komutlar bu cihazda eşitleme kodunuzla şifrelenip yüklenir; böylece diğer cihazlarınız kendiliğinden giriş yapar.\n\nSunucu bunları okuyamaz, ancak eşitleme kodunuza sahip olan ve hesabınıza giriş yapabilen herkes okuyabilir. Bunu yalnızca eşitleme kodunuz güvenli bir yerde saklanıyorsa açın.",
-"Never synced: the keys for encrypted bouncer history, client certificates, proxies, folders, sound files, window size, start-up and tray settings.": "Asla eşitlenmez: şifreli bouncer geçmişinin anahtarları, istemci sertifikaları, proxy'ler, klasörler, ses dosyaları, pencere boyutu, başlangıç ve sistem tepsisi ayarları."
+"Never synced: the keys for encrypted bouncer history, client certificates, proxies, folders, sound files, window size, start-up and tray settings.": "Asla eşitlenmez: şifreli bouncer geçmişinin anahtarları, istemci sertifikaları, proxy'ler, klasörler, ses dosyaları, pencere boyutu, başlangıç ve sistem tepsisi ayarları.",
+"Replace this certificate?": "Bu sertifika değiştirilsin mi?",
+"Delete this image?": "Bu görsel silinsin mi?",
+"Clear the list of uploaded images?": "Yüklenen görseller listesi temizlensin mi?",
+"Sync logins and passwords?": "Girişler ve parolalar eşitlensin mi?",
+"Stop syncing on this device?": "Bu cihazda eşitleme durdurulsun mu?",
+"Services that know its fingerprint won't recognise the new one until you add it again.": "Parmak izini bilen hizmetler, yenisini tekrar ekleyene kadar tanımaz.",
+"It will be deleted from {0}, and links to it will stop working.": "{0} üzerinden silinecek ve ona giden bağlantılar çalışmayacak.",
+"The images stay on their hosts, and you won't be able to delete them from here.": "Görseller barındırıldıkları yerde kalır ve onları buradan silemezsiniz.",
+"Its settings stay as they are, and your other devices keep syncing with each other.": "Ayarları olduğu gibi kalır ve diğer cihazlarınız birbiriyle eşitlenmeye devam eder.",
+"Replace": "Değiştir",
+"Sync logins": "Girişleri eşitle",
+"Stop syncing": "Eşitlemeyi durdur",
+"OK": "Tamam",
+"Server passwords, SASL and NickServ logins, bouncer logins, channel keys and connect commands will be encrypted on this device with your sync code and uploaded, so your other devices can sign in by themselves.\n\nThe server can't read them, but anyone who has your sync code and can sign in to your account could. Only turn this on if your sync code is kept somewhere safe.": "Sunucu parolaları, SASL ve NickServ girişleri, bouncer girişleri, kanal anahtarları ve bağlanınca çalışan komutlar bu cihazda eşitleme kodunuzla şifrelenip yüklenir; böylece diğer cihazlarınız kendiliğinden giriş yapar.\n\nSunucu bunları okuyamaz, ancak eşitleme kodunuza sahip olan ve hesabınıza giriş yapabilen herkes okuyabilir. Bunu yalnızca eşitleme kodunuz güvenli bir yerde saklanıyorsa açın."
 }

@@ -868,5 +868,19 @@
 "Logins and passwords": "ログイン情報とパスワード",
 "Server passwords, SASL and NickServ logins, bouncer logins, channel keys and connect commands, so your other devices sign in by themselves. Needs Servers and channels.": "サーバーのパスワード、SASL と NickServ のログイン、バウンサーのログイン、チャンネルキー、接続時のコマンド。ほかのデバイスが自動でサインインできます。「サーバーとチャンネル」が必要です。",
 "Sync logins and passwords?\n\nServer passwords, SASL and NickServ logins, bouncer logins, channel keys and connect commands will be encrypted on this device with your sync code and uploaded, so your other devices can sign in by themselves.\n\nThe server can't read them, but anyone who has your sync code and can sign in to your account could. Only turn this on if your sync code is kept somewhere safe.": "ログイン情報とパスワードを同期しますか？\n\nサーバーのパスワード、SASL と NickServ のログイン、バウンサーのログイン、チャンネルキー、接続時のコマンドが、このデバイス上で同期コードを使って暗号化されてからアップロードされ、ほかのデバイスが自動でサインインできるようになります。\n\nサーバーはそれらを読めませんが、同期コードを持ち、あなたのアカウントにサインインできる人は読めます。同期コードを安全な場所に保管している場合にのみオンにしてください。",
-"Never synced: the keys for encrypted bouncer history, client certificates, proxies, folders, sound files, window size, start-up and tray settings.": "同期されないもの：暗号化されたバウンサー履歴の鍵、クライアント証明書、プロキシ、フォルダー、サウンドファイル、ウィンドウサイズ、起動とトレイの設定。"
+"Never synced: the keys for encrypted bouncer history, client certificates, proxies, folders, sound files, window size, start-up and tray settings.": "同期されないもの：暗号化されたバウンサー履歴の鍵、クライアント証明書、プロキシ、フォルダー、サウンドファイル、ウィンドウサイズ、起動とトレイの設定。",
+"Replace this certificate?": "この証明書を置き換えますか？",
+"Delete this image?": "この画像を削除しますか？",
+"Clear the list of uploaded images?": "アップロードした画像の一覧を消去しますか？",
+"Sync logins and passwords?": "ログイン情報とパスワードを同期しますか？",
+"Stop syncing on this device?": "このデバイスでの同期を停止しますか？",
+"Services that know its fingerprint won't recognise the new one until you add it again.": "このフィンガープリントを知っているサービスは、もう一度追加するまで新しい証明書を認識しません。",
+"It will be deleted from {0}, and links to it will stop working.": "{0} から削除され、この画像へのリンクは使えなくなります。",
+"The images stay on their hosts, and you won't be able to delete them from here.": "画像はホスト上に残り、ここから削除できなくなります。",
+"Its settings stay as they are, and your other devices keep syncing with each other.": "このデバイスの設定はそのまま残り、ほかのデバイスは引き続き互いに同期します。",
+"Replace": "置き換える",
+"Sync logins": "ログイン情報を同期",
+"Stop syncing": "同期を停止",
+"OK": "OK",
+"Server passwords, SASL and NickServ logins, bouncer logins, channel keys and connect commands will be encrypted on this device with your sync code and uploaded, so your other devices can sign in by themselves.\n\nThe server can't read them, but anyone who has your sync code and can sign in to your account could. Only turn this on if your sync code is kept somewhere safe.": "サーバーのパスワード、SASL と NickServ のログイン、バウンサーのログイン、チャンネルキー、接続時のコマンドが、このデバイス上で同期コードを使って暗号化されてからアップロードされ、ほかのデバイスが自動でサインインできるようになります。\n\nサーバーはそれらを読めませんが、同期コードを持ち、あなたのアカウントにサインインできる人は読めます。同期コードを安全な場所に保管している場合にのみオンにしてください。"
 }

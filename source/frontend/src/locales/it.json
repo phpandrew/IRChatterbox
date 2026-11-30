@@ -868,5 +868,19 @@
 "Logins and passwords": "Accessi e password",
 "Server passwords, SASL and NickServ logins, bouncer logins, channel keys and connect commands, so your other devices sign in by themselves. Needs Servers and channels.": "Password dei server, accessi SASL e NickServ, accessi al bouncer, chiavi dei canali e comandi alla connessione, così gli altri dispositivi accedono da soli. Richiede Server e canali.",
 "Sync logins and passwords?\n\nServer passwords, SASL and NickServ logins, bouncer logins, channel keys and connect commands will be encrypted on this device with your sync code and uploaded, so your other devices can sign in by themselves.\n\nThe server can't read them, but anyone who has your sync code and can sign in to your account could. Only turn this on if your sync code is kept somewhere safe.": "Sincronizzare accessi e password?\n\nPassword dei server, accessi SASL e NickServ, accessi al bouncer, chiavi dei canali e comandi alla connessione saranno cifrati su questo dispositivo con il tuo codice di sincronizzazione e caricati, così gli altri dispositivi accedono da soli.\n\nIl server non può leggerli, ma chiunque abbia il tuo codice di sincronizzazione e possa accedere al tuo account sì. Attivalo solo se conservi il codice di sincronizzazione in un posto sicuro.",
-"Never synced: the keys for encrypted bouncer history, client certificates, proxies, folders, sound files, window size, start-up and tray settings.": "Mai sincronizzati: le chiavi della cronologia cifrata del bouncer, i certificati client, i proxy, le cartelle, i file audio, la dimensione della finestra e le impostazioni di avvio e dell'area di notifica."
+"Never synced: the keys for encrypted bouncer history, client certificates, proxies, folders, sound files, window size, start-up and tray settings.": "Mai sincronizzati: le chiavi della cronologia cifrata del bouncer, i certificati client, i proxy, le cartelle, i file audio, la dimensione della finestra e le impostazioni di avvio e dell'area di notifica.",
+"Replace this certificate?": "Sostituire questo certificato?",
+"Delete this image?": "Eliminare questa immagine?",
+"Clear the list of uploaded images?": "Svuotare l'elenco delle immagini caricate?",
+"Sync logins and passwords?": "Sincronizzare accessi e password?",
+"Stop syncing on this device?": "Interrompere la sincronizzazione su questo dispositivo?",
+"Services that know its fingerprint won't recognise the new one until you add it again.": "I servizi che conoscono la sua impronta non riconosceranno quello nuovo finché non lo aggiungi di nuovo.",
+"It will be deleted from {0}, and links to it will stop working.": "Verrà eliminata da {0} e i link a essa smetteranno di funzionare.",
+"The images stay on their hosts, and you won't be able to delete them from here.": "Le immagini restano sui loro servizi e non potrai più eliminarle da qui.",
+"Its settings stay as they are, and your other devices keep syncing with each other.": "Le sue impostazioni restano come sono e gli altri dispositivi continuano a sincronizzarsi tra loro.",
+"Replace": "Sostituisci",
+"Sync logins": "Sincronizza gli accessi",
+"Stop syncing": "Interrompi la sincronizzazione",
+"OK": "OK",
+"Server passwords, SASL and NickServ logins, bouncer logins, channel keys and connect commands will be encrypted on this device with your sync code and uploaded, so your other devices can sign in by themselves.\n\nThe server can't read them, but anyone who has your sync code and can sign in to your account could. Only turn this on if your sync code is kept somewhere safe.": "Password dei server, accessi SASL e NickServ, accessi al bouncer, chiavi dei canali e comandi alla connessione saranno cifrati su questo dispositivo con il tuo codice di sincronizzazione e caricati, così gli altri dispositivi accedono da soli.\n\nIl server non può leggerli, ma chiunque abbia il tuo codice di sincronizzazione e possa accedere al tuo account sì. Attivalo solo se conservi il codice di sincronizzazione in un posto sicuro."
 }

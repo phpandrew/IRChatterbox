@@ -142,6 +142,43 @@ async function openBackupImport() {
   ($("biPass") || $("biOk")).focus();
 }
 
+// ---------- confirmation ----------
+// An in-app "are you sure?" that sits on top of whatever is open (including Settings), instead
+// of the browser's confirm() box. Resolves true for the confirm button, false otherwise.
+// Text is translated here; pass `vars` for {0}-style placeholders in body.
+export function askConfirm({ title, body = "", ok = "OK", cancel = "Cancel", danger = false, vars = [] }) {
+  return new Promise((resolve) => {
+    const back = document.createElement("div");
+    back.className = "cfm-back no-i18n";
+    const paras = String(t(body, ...vars)).split(/\n\s*\n/).filter(Boolean).map((p) => `<p>${esc(p)}</p>`).join("");
+    back.innerHTML = `<div class="cfm" role="alertdialog" aria-modal="true" aria-labelledby="cfmTitle">
+      <div class="cfm-title" id="cfmTitle">${esc(t(title))}</div>${paras ? `<div class="cfm-body">${paras}</div>` : ""}
+      <div class="cfm-foot"><button class="btn" data-a="no">${esc(t(cancel))}</button><button class="btn ${danger ? "danger" : "primary"}" data-a="yes">${esc(t(ok))}</button></div></div>`;
+    const prevFocus = document.activeElement;
+    const done = (v) => {
+      window.removeEventListener("keydown", key, true);
+      back.remove();
+      prevFocus?.focus?.();
+      resolve(v);
+    };
+    // capture on window, ahead of the app's own Escape handling, so Escape closes only this
+    const key = (e) => {
+      if (e.key === "Escape") { e.preventDefault(); e.stopImmediatePropagation(); done(false); }
+      else if (e.key === "Tab") { // keep focus on the two buttons
+        const b = [...back.querySelectorAll("button")], i = b.indexOf(document.activeElement);
+        e.preventDefault(); b[(i + (e.shiftKey ? b.length - 1 : 1)) % b.length].focus();
+      }
+    };
+    window.addEventListener("keydown", key, true);
+    back.addEventListener("mousedown", (e) => { if (e.target === back) done(false); });
+    back.querySelector('[data-a="no"]').onclick = () => done(false);
+    back.querySelector('[data-a="yes"]').onclick = () => done(true);
+    document.body.appendChild(back);
+    // a risky choice starts on Cancel, so Enter doesn't do it by accident
+    back.querySelector(danger ? '[data-a="no"]' : '[data-a="yes"]').focus();
+  });
+}
+
 // ---------- release notes ----------
 // rn: { version, name, body, url }. onClose runs after the dialog is closed (back to Settings).
 const rnTitle = (rn) => rn.name && rn.name.replace(/^v/, "") !== rn.version ? rn.name : `IRChatterbox ${rn.version}`;
@@ -418,7 +455,7 @@ export async function openServerEditor(cfg, onSaved) {
   if (c.clientCert) Go.DescribeClientCert(c.clientCert, c.clientKey || "").then((d) => { cert = d?.cert ? d : { cert: c.clientCert, key: c.clientKey, subject: d?.error || "" }; drawCert(); });
   setTimeout(drawCert);
   $("sCertGen").onclick = async () => {
-    if (cert?.cert && !confirm(t("Replace this certificate? Services that know its fingerprint won't recognise the new one until you add it again."))) return;
+    if (cert?.cert && !(await askConfirm({ title: "Replace this certificate?", body: "Services that know its fingerprint won't recognise the new one until you add it again.", ok: "Replace", danger: true }))) return;
     const d = await Go.GenerateClientCert(val("sNick") || c.nick || "");
     if (d?.error) { $("sErr").textContent = d.error; return; }
     cert = d; drawCert();
@@ -817,7 +854,7 @@ export function openSettings(startTab) {
       else if (b.dataset.act === "copy") { try { await navigator.clipboard.writeText(u.url); b.textContent = t("Copied"); } catch {} }
       else if (b.dataset.act === "forget") { await Go.ForgetUpload(u.url); drawUploadHistory(); }
       else if (b.dataset.act === "del") {
-        if (!confirm(t("Delete this image from {0}? Links to it will stop working.", hostName[u.host] || u.host))) return;
+        if (!(await askConfirm({ title: "Delete this image?", body: "It will be deleted from {0}, and links to it will stop working.", vars: [hostName[u.host] || u.host], ok: "Delete", danger: true }))) return;
         b.disabled = true; b.textContent = t("Deleting…");
         const err = await Go.DeleteUpload(u.url);
         if (err) { toast(err, "error"); b.disabled = false; b.textContent = t("Delete"); return; }
@@ -826,7 +863,7 @@ export function openSettings(startTab) {
       }
     }));
     $("uHistClear").onclick = async () => {
-      if (!confirm(t("Clear the list of uploaded images? The images stay on their hosts, and you won't be able to delete them from here."))) return;
+      if (!(await askConfirm({ title: "Clear the list of uploaded images?", body: "The images stay on their hosts, and you won't be able to delete them from here.", ok: "Clear list", danger: true }))) return;
       await Go.ClearUploadHistory();
       drawUploadHistory();
     };
@@ -1035,9 +1072,16 @@ export function openSettings(startTab) {
       const srv = body.querySelector('[data-cat="servers"]'), lg = body.querySelector('[data-cat="logins"]');
       const tie = () => { if (srv && lg) { if (!srv.checked) lg.checked = false; lg.disabled = !srv.checked; lg.closest("label").classList.toggle("dim", !srv.checked); } };
       tie();
-      body.querySelectorAll("[data-cat]").forEach((x) => (x.onchange = () => {
-        if (x === lg && lg.checked && !confirm(t("Sync logins and passwords?\n\nServer passwords, SASL and NickServ logins, bouncer logins, channel keys and connect commands will be encrypted on this device with your sync code and uploaded, so your other devices can sign in by themselves.\n\nThe server can't read them, but anyone who has your sync code and can sign in to your account could. Only turn this on if your sync code is kept somewhere safe.")))
-          lg.checked = false;
+      body.querySelectorAll("[data-cat]").forEach((x) => (x.onchange = async () => {
+        if (x === lg && lg.checked) {
+          lg.checked = false; // stays off unless they agree
+          lg.checked = await askConfirm({
+            title: "Sync logins and passwords?",
+            body: "Server passwords, SASL and NickServ logins, bouncer logins, channel keys and connect commands will be encrypted on this device with your sync code and uploaded, so your other devices can sign in by themselves.\n\nThe server can't read them, but anyone who has your sync code and can sign in to your account could. Only turn this on if your sync code is kept somewhere safe.",
+            ok: "Sync logins",
+          });
+          if (!lg.checked) return;
+        }
         tie();
         onChange?.();
       }));
@@ -1136,8 +1180,8 @@ export function openSettings(startTab) {
     $("syNow").onclick = async (e) => { busy(e.target, true); await Go.SyncNow(); busy(e.target, false); drawSync(); };
     if ($("syShow")) $("syShow").onclick = async () => { syncStep.showCode = await Go.SyncGetCode(); drawSync(); };
     if ($("syCopy")) $("syCopy").onclick = (e) => { navigator.clipboard.writeText($("syCodeText").textContent); e.target.textContent = t("Copied"); };
-    $("syStop").onclick = () => {
-      if (!confirm(t("Stop syncing on this device? Its settings stay as they are, and your other devices keep syncing with each other."))) return;
+    $("syStop").onclick = async () => {
+      if (!(await askConfirm({ title: "Stop syncing on this device?", body: "Its settings stay as they are, and your other devices keep syncing with each other.", ok: "Stop syncing", danger: true }))) return;
       Go.SyncStop().then(() => { syncStep = { email: "", codeSent: false, newCode: "", showCode: "" }; drawSync(); });
     };
   }

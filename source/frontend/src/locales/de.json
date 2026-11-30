@@ -868,5 +868,19 @@
 "Logins and passwords": "Anmeldedaten und Passwörter",
 "Server passwords, SASL and NickServ logins, bouncer logins, channel keys and connect commands, so your other devices sign in by themselves. Needs Servers and channels.": "Serverpasswörter, SASL- und NickServ-Anmeldungen, Bouncer-Anmeldungen, Channel-Schlüssel und Befehle beim Verbinden, damit sich deine anderen Geräte selbst anmelden. Benötigt Server und Channels.",
 "Sync logins and passwords?\n\nServer passwords, SASL and NickServ logins, bouncer logins, channel keys and connect commands will be encrypted on this device with your sync code and uploaded, so your other devices can sign in by themselves.\n\nThe server can't read them, but anyone who has your sync code and can sign in to your account could. Only turn this on if your sync code is kept somewhere safe.": "Anmeldedaten und Passwörter synchronisieren?\n\nServerpasswörter, SASL- und NickServ-Anmeldungen, Bouncer-Anmeldungen, Channel-Schlüssel und Befehle beim Verbinden werden auf diesem Gerät mit deinem Sync-Code verschlüsselt und hochgeladen, damit sich deine anderen Geräte selbst anmelden.\n\nDer Server kann sie nicht lesen, aber wer deinen Sync-Code hat und sich in dein Konto einloggen kann, schon. Schalte das nur ein, wenn dein Sync-Code sicher aufbewahrt ist.",
-"Never synced: the keys for encrypted bouncer history, client certificates, proxies, folders, sound files, window size, start-up and tray settings.": "Nie synchronisiert: die Schlüssel für den verschlüsselten Bouncer-Verlauf, Client-Zertifikate, Proxys, Ordner, Sounddateien, Fenstergröße, Start- und Tray-Einstellungen."
+"Never synced: the keys for encrypted bouncer history, client certificates, proxies, folders, sound files, window size, start-up and tray settings.": "Nie synchronisiert: die Schlüssel für den verschlüsselten Bouncer-Verlauf, Client-Zertifikate, Proxys, Ordner, Sounddateien, Fenstergröße, Start- und Tray-Einstellungen.",
+"Replace this certificate?": "Dieses Zertifikat ersetzen?",
+"Delete this image?": "Dieses Bild löschen?",
+"Clear the list of uploaded images?": "Liste der hochgeladenen Bilder leeren?",
+"Sync logins and passwords?": "Anmeldedaten und Passwörter synchronisieren?",
+"Stop syncing on this device?": "Synchronisierung auf diesem Gerät beenden?",
+"Services that know its fingerprint won't recognise the new one until you add it again.": "Dienste, die seinen Fingerabdruck kennen, erkennen das neue erst, wenn du es erneut hinzufügst.",
+"It will be deleted from {0}, and links to it will stop working.": "Es wird bei {0} gelöscht, und Links darauf funktionieren nicht mehr.",
+"The images stay on their hosts, and you won't be able to delete them from here.": "Die Bilder bleiben bei ihren Hostern, und du kannst sie von hier aus nicht mehr löschen.",
+"Its settings stay as they are, and your other devices keep syncing with each other.": "Seine Einstellungen bleiben, wie sie sind, und deine anderen Geräte synchronisieren weiter untereinander.",
+"Replace": "Ersetzen",
+"Sync logins": "Anmeldedaten synchronisieren",
+"Stop syncing": "Synchronisierung beenden",
+"OK": "OK",
+"Server passwords, SASL and NickServ logins, bouncer logins, channel keys and connect commands will be encrypted on this device with your sync code and uploaded, so your other devices can sign in by themselves.\n\nThe server can't read them, but anyone who has your sync code and can sign in to your account could. Only turn this on if your sync code is kept somewhere safe.": "Serverpasswörter, SASL- und NickServ-Anmeldungen, Bouncer-Anmeldungen, Channel-Schlüssel und Befehle beim Verbinden werden auf diesem Gerät mit deinem Sync-Code verschlüsselt und hochgeladen, damit sich deine anderen Geräte selbst anmelden.\n\nDer Server kann sie nicht lesen, aber wer deinen Sync-Code hat und sich in dein Konto einloggen kann, schon. Schalte das nur ein, wenn dein Sync-Code sicher aufbewahrt ist."
 }

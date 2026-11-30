@@ -868,5 +868,19 @@
 "Logins and passwords": "Inicios de sesión y contraseñas",
 "Server passwords, SASL and NickServ logins, bouncer logins, channel keys and connect commands, so your other devices sign in by themselves. Needs Servers and channels.": "Contraseñas de servidor, inicios de sesión de SASL y NickServ, inicios de sesión del bouncer, claves de canal y comandos al conectar, para que tus otros dispositivos inicien sesión solos. Requiere Servidores y canales.",
 "Sync logins and passwords?\n\nServer passwords, SASL and NickServ logins, bouncer logins, channel keys and connect commands will be encrypted on this device with your sync code and uploaded, so your other devices can sign in by themselves.\n\nThe server can't read them, but anyone who has your sync code and can sign in to your account could. Only turn this on if your sync code is kept somewhere safe.": "¿Sincronizar inicios de sesión y contraseñas?\n\nLas contraseñas de servidor, los inicios de sesión de SASL y NickServ, los del bouncer, las claves de canal y los comandos al conectar se cifrarán en este dispositivo con tu código de sincronización y se subirán, para que tus otros dispositivos inicien sesión solos.\n\nEl servidor no puede leerlos, pero cualquiera que tenga tu código de sincronización y pueda entrar en tu cuenta sí podría. Actívalo solo si guardas tu código de sincronización en un lugar seguro.",
-"Never synced: the keys for encrypted bouncer history, client certificates, proxies, folders, sound files, window size, start-up and tray settings.": "Nunca se sincronizan: las claves del historial cifrado del bouncer, los certificados de cliente, los proxies, las carpetas, los archivos de sonido, el tamaño de la ventana y los ajustes de inicio y de la bandeja."
+"Never synced: the keys for encrypted bouncer history, client certificates, proxies, folders, sound files, window size, start-up and tray settings.": "Nunca se sincronizan: las claves del historial cifrado del bouncer, los certificados de cliente, los proxies, las carpetas, los archivos de sonido, el tamaño de la ventana y los ajustes de inicio y de la bandeja.",
+"Replace this certificate?": "¿Reemplazar este certificado?",
+"Delete this image?": "¿Eliminar esta imagen?",
+"Clear the list of uploaded images?": "¿Borrar la lista de imágenes subidas?",
+"Sync logins and passwords?": "¿Sincronizar inicios de sesión y contraseñas?",
+"Stop syncing on this device?": "¿Dejar de sincronizar en este dispositivo?",
+"Services that know its fingerprint won't recognise the new one until you add it again.": "Los servicios que conocen su huella no reconocerán el nuevo hasta que lo vuelvas a añadir.",
+"It will be deleted from {0}, and links to it will stop working.": "Se eliminará de {0} y los enlaces a ella dejarán de funcionar.",
+"The images stay on their hosts, and you won't be able to delete them from here.": "Las imágenes siguen en sus servicios y no podrás eliminarlas desde aquí.",
+"Its settings stay as they are, and your other devices keep syncing with each other.": "Sus ajustes se quedan como están y tus otros dispositivos siguen sincronizándose entre sí.",
+"Replace": "Reemplazar",
+"Sync logins": "Sincronizar inicios de sesión",
+"Stop syncing": "Dejar de sincronizar",
+"OK": "Aceptar",
+"Server passwords, SASL and NickServ logins, bouncer logins, channel keys and connect commands will be encrypted on this device with your sync code and uploaded, so your other devices can sign in by themselves.\n\nThe server can't read them, but anyone who has your sync code and can sign in to your account could. Only turn this on if your sync code is kept somewhere safe.": "Las contraseñas de servidor, los inicios de sesión de SASL y NickServ, los del bouncer, las claves de canal y los comandos al conectar se cifrarán en este dispositivo con tu código de sincronización y se subirán, para que tus otros dispositivos inicien sesión solos.\n\nEl servidor no puede leerlos, pero cualquiera que tenga tu código de sincronización y pueda entrar en tu cuenta sí podría. Actívalo solo si guardas tu código de sincronización en un lugar seguro."
 }

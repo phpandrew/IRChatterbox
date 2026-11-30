@@ -868,5 +868,19 @@
 "Logins and passwords": "Логины и пароли",
 "Server passwords, SASL and NickServ logins, bouncer logins, channel keys and connect commands, so your other devices sign in by themselves. Needs Servers and channels.": "Пароли серверов, входы SASL и NickServ, входы в баунсер, ключи каналов и команды при подключении, чтобы другие устройства входили сами. Требует «Серверы и каналы».",
 "Sync logins and passwords?\n\nServer passwords, SASL and NickServ logins, bouncer logins, channel keys and connect commands will be encrypted on this device with your sync code and uploaded, so your other devices can sign in by themselves.\n\nThe server can't read them, but anyone who has your sync code and can sign in to your account could. Only turn this on if your sync code is kept somewhere safe.": "Синхронизировать логины и пароли?\n\nПароли серверов, входы SASL и NickServ, входы в баунсер, ключи каналов и команды при подключении будут зашифрованы на этом устройстве вашим кодом синхронизации и загружены, чтобы другие устройства входили сами.\n\nСервер не может их прочитать, но это сможет любой, у кого есть ваш код синхронизации и доступ к вашей учётной записи. Включайте, только если код синхронизации хранится в надёжном месте.",
-"Never synced: the keys for encrypted bouncer history, client certificates, proxies, folders, sound files, window size, start-up and tray settings.": "Никогда не синхронизируются: ключи зашифрованной истории баунсера, клиентские сертификаты, прокси, папки, звуковые файлы, размер окна, настройки запуска и трея."
+"Never synced: the keys for encrypted bouncer history, client certificates, proxies, folders, sound files, window size, start-up and tray settings.": "Никогда не синхронизируются: ключи зашифрованной истории баунсера, клиентские сертификаты, прокси, папки, звуковые файлы, размер окна, настройки запуска и трея.",
+"Replace this certificate?": "Заменить этот сертификат?",
+"Delete this image?": "Удалить это изображение?",
+"Clear the list of uploaded images?": "Очистить список загруженных изображений?",
+"Sync logins and passwords?": "Синхронизировать логины и пароли?",
+"Stop syncing on this device?": "Остановить синхронизацию на этом устройстве?",
+"Services that know its fingerprint won't recognise the new one until you add it again.": "Сервисы, которые знают его отпечаток, не узнают новый, пока вы не добавите его снова.",
+"It will be deleted from {0}, and links to it will stop working.": "Оно будет удалено с {0}, и ссылки на него перестанут работать.",
+"The images stay on their hosts, and you won't be able to delete them from here.": "Изображения останутся на хостингах, и удалить их отсюда будет нельзя.",
+"Its settings stay as they are, and your other devices keep syncing with each other.": "Его настройки останутся как есть, а другие ваши устройства продолжат синхронизироваться между собой.",
+"Replace": "Заменить",
+"Sync logins": "Синхронизировать логины",
+"Stop syncing": "Остановить синхронизацию",
+"OK": "ОК",
+"Server passwords, SASL and NickServ logins, bouncer logins, channel keys and connect commands will be encrypted on this device with your sync code and uploaded, so your other devices can sign in by themselves.\n\nThe server can't read them, but anyone who has your sync code and can sign in to your account could. Only turn this on if your sync code is kept somewhere safe.": "Пароли серверов, входы SASL и NickServ, входы в баунсер, ключи каналов и команды при подключении будут зашифрованы на этом устройстве вашим кодом синхронизации и загружены, чтобы другие устройства входили сами.\n\nСервер не может их прочитать, но это сможет любой, у кого есть ваш код синхронизации и доступ к вашей учётной записи. Включайте, только если код синхронизации хранится в надёжном месте."
 }

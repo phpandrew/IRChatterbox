@@ -1030,3 +1030,12 @@ body.mobile .modal-head .st-search { width: 140px; }
 .rn-body a, .rn-gh { color: var(--accent); }
 .rn-inline { margin-top: 12px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); max-height: 360px; overflow-y: auto; user-select: text; }
 .rn-gh { display: inline-block; margin-top: 8px; font-size: 13px; }
+
+/* in-app confirmation, above Settings and other dialogs */
+.cfm-back { position: fixed; inset: 0; z-index: 70; background: rgba(0,0,0,.35); display: grid; place-items: center; padding: 16px; animation: toastIn .12s ease-out; }
+.cfm { background: var(--bg-elev); border: 1px solid var(--border); border-radius: 12px; width: min(440px, 100%); box-shadow: 0 24px 60px rgba(0,0,0,.45); padding: 20px 22px 16px; }
+.cfm-title { font-size: 16px; font-weight: 700; }
+.cfm-body { margin-top: 8px; color: var(--text-muted); font-size: 13.5px; line-height: 1.5; }
+.cfm-body p { margin: 0 0 8px; }
+.cfm-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+.cfm .btn.danger { background: var(--danger); border-color: var(--danger); color: #fff; }
