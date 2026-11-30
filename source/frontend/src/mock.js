@@ -34,7 +34,8 @@ const mockSync = {
     { id: "chat", name: "Chat behaviour", desc: "Inline media, link previews, joins and quits, quit message, auto-away" },
     { id: "shortcuts", name: "Shortcuts", desc: "Text shortcuts like $shrug" },
     { id: "plugins", name: "Plugin settings", desc: "Bot prefix, temperature converter, now playing, URL commands" },
-    { id: "servers", name: "Servers and channels", desc: "Network addresses, nicks, auto-join channels, favourites and per-channel settings. Logins and passwords are never synced: enter them on each device." },
+    { id: "servers", name: "Servers and channels", desc: "Network addresses, nicks, auto-join channels, favourites and per-channel settings." },
+    { id: "logins", name: "Logins and passwords", desc: "Server passwords, SASL and NickServ logins, bouncer logins, channel keys and connect commands, so your other devices sign in by themselves. Needs Servers and channels." },
   ],
 };
 

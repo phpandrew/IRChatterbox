@@ -1027,9 +1027,21 @@ export function openSettings(startTab) {
       const s = Math.round((Date.now() - ms) / 1000);
       return s < 60 ? t("just now") : s < 3600 ? t("{0} min ago", Math.round(s / 60)) : s < 86400 ? t("{0} h ago", Math.round(s / 3600)) : new Date(ms).toLocaleDateString();
     };
-    const intro = `<p class="sync-intro">Keep themes, nick colours, highlights and plugin settings the same on all your devices. Everything is encrypted on this device before it's uploaded, with a sync code only your devices know, so the server can't read it. <b>Logins and passwords are never synced.</b></p>`;
+    const intro = `<p class="sync-intro">Keep themes, nick colours, highlights and plugin settings the same on all your devices. Everything is encrypted on this device before it's uploaded, with a sync code only your devices know, so the server can't read it. <b>Logins and passwords are only synced if you turn that on.</b></p>`;
     const cats = (on) => `<div class="sync-cats">${(st.list || []).map((c) => `<label class="check sync-cat"><input type="checkbox" data-cat="${esc(c.id)}" ${on[c.id] ? "checked" : ""}><span><b>${esc(c.name)}</b><span class="hint">${esc(c.desc)}</span></span></label>`).join("")}</div>`;
     const chosen = () => Object.fromEntries([...body.querySelectorAll("[data-cat]")].map((x) => [x.dataset.cat, x.checked]));
+    // "Logins and passwords" needs "Servers and channels", and asks first
+    const wireCats = (onChange) => {
+      const srv = body.querySelector('[data-cat="servers"]'), lg = body.querySelector('[data-cat="logins"]');
+      const tie = () => { if (srv && lg) { if (!srv.checked) lg.checked = false; lg.disabled = !srv.checked; lg.closest("label").classList.toggle("dim", !srv.checked); } };
+      tie();
+      body.querySelectorAll("[data-cat]").forEach((x) => (x.onchange = () => {
+        if (x === lg && lg.checked && !confirm(t("Sync logins and passwords?\n\nServer passwords, SASL and NickServ logins, bouncer logins, channel keys and connect commands will be encrypted on this device with your sync code and uploaded, so your other devices can sign in by themselves.\n\nThe server can't read them, but anyone who has your sync code and can sign in to your account could. Only turn this on if your sync code is kept somewhere safe.")))
+          lg.checked = false;
+        tie();
+        onChange?.();
+      }));
+    };
     const err = (msg) => { const e = $("syErr"); if (e) { e.textContent = msg || ""; e.classList.toggle("hidden", !msg); } };
     const busy = (btn, on) => { if (btn) { btn.disabled = on; btn.classList.toggle("busy", on); } };
     const codeBox = (code, fresh) => `<div class="sync-code-box"><div class="sync-code mono no-i18n" id="syCodeText">${esc(code)}</div>
@@ -1087,6 +1099,7 @@ export function openSettings(startTab) {
         </div>
         <div class="sync-err hidden" id="syErr"></div>
         <div class="btn-row"><button class="btn sm" id="sySignOut">Sign out</button></div>`);
+      wireCats();
       $("syJoinBtn").onclick = async (e) => {
         busy(e.target, true);
         const r = await Go.SyncJoin($("syJoin").value, chosen());
@@ -1117,9 +1130,9 @@ export function openSettings(startTab) {
       ${devs ? `<h4 class="sync-h">Devices</h4><ul class="sync-devs">${devs}</ul>` : ""}
       ${shown ? codeBox(shown, !!syncStep.newCode) : ""}
       <h4 class="sync-h">What to sync from this device</h4>${cats(st.categories || {})}
-      <p class="hint">Never synced: logins and passwords, server passwords and keys, folders, sound files, window size, start-up and tray settings.</p>
+      <p class="hint">Never synced: the keys for encrypted bouncer history, client certificates, proxies, folders, sound files, window size, start-up and tray settings.</p>
       <div class="btn-row"><button class="btn" id="syNow">Sync now</button>${shown ? "" : `<button class="btn" id="syShow">Show sync code</button>`}<button class="btn danger" id="syStop">Stop syncing on this device</button></div>`);
-    body.querySelectorAll("[data-cat]").forEach((x) => (x.onchange = () => Go.SyncSetCategories(chosen())));
+    wireCats(() => Go.SyncSetCategories(chosen()));
     $("syNow").onclick = async (e) => { busy(e.target, true); await Go.SyncNow(); busy(e.target, false); drawSync(); };
     if ($("syShow")) $("syShow").onclick = async () => { syncStep.showCode = await Go.SyncGetCode(); drawSync(); };
     if ($("syCopy")) $("syCopy").onclick = (e) => { navigator.clipboard.writeText($("syCodeText").textContent); e.target.textContent = t("Copied"); };

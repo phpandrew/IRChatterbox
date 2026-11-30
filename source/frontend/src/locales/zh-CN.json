@@ -862,5 +862,11 @@
 "Loading…": "正在加载…",
 "Couldn't load the release notes": "无法加载发行说明",
 "This release has no notes.": "此版本没有说明。",
-"Scripting guide and API reference": "脚本指南和 API 参考"
+"Scripting guide and API reference": "脚本指南和 API 参考",
+"Logins and passwords are only synced if you turn that on.": "只有在你开启后，登录信息和密码才会同步。",
+"Network addresses, nicks, auto-join channels, favourites and per-channel settings.": "网络地址、昵称、自动加入的频道、收藏和各频道设置。",
+"Logins and passwords": "登录信息和密码",
+"Server passwords, SASL and NickServ logins, bouncer logins, channel keys and connect commands, so your other devices sign in by themselves. Needs Servers and channels.": "服务器密码、SASL 和 NickServ 登录、bouncer 登录、频道密钥和连接命令，让你的其他设备自动登录。需要开启“服务器和频道”。",
+"Sync logins and passwords?\n\nServer passwords, SASL and NickServ logins, bouncer logins, channel keys and connect commands will be encrypted on this device with your sync code and uploaded, so your other devices can sign in by themselves.\n\nThe server can't read them, but anyone who has your sync code and can sign in to your account could. Only turn this on if your sync code is kept somewhere safe.": "同步登录信息和密码？\n\n服务器密码、SASL 和 NickServ 登录、bouncer 登录、频道密钥和连接命令会在本设备上用你的同步码加密后上传，让你的其他设备自动登录。\n\n服务器无法读取它们，但任何拥有你的同步码并能登录你账户的人都可以。只有在同步码妥善保管的情况下才开启此项。",
+"Never synced: the keys for encrypted bouncer history, client certificates, proxies, folders, sound files, window size, start-up and tray settings.": "从不同步：加密 bouncer 历史记录的密钥、客户端证书、代理、文件夹、声音文件、窗口大小、启动和托盘设置。"
 }

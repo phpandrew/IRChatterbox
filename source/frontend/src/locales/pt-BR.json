@@ -862,5 +862,11 @@
 "Loading…": "Carregando…",
 "Couldn't load the release notes": "Não foi possível carregar as notas da versão",
 "This release has no notes.": "Esta versão não tem notas.",
-"Scripting guide and API reference": "Guia de scripts e referência da API"
+"Scripting guide and API reference": "Guia de scripts e referência da API",
+"Logins and passwords are only synced if you turn that on.": "Logins e senhas só são sincronizados se você ativar essa opção.",
+"Network addresses, nicks, auto-join channels, favourites and per-channel settings.": "Endereços de rede, apelidos, canais de entrada automática, favoritos e configurações por canal.",
+"Logins and passwords": "Logins e senhas",
+"Server passwords, SASL and NickServ logins, bouncer logins, channel keys and connect commands, so your other devices sign in by themselves. Needs Servers and channels.": "Senhas de servidor, logins SASL e NickServ, logins do bouncer, chaves de canal e comandos ao conectar, para que seus outros dispositivos entrem sozinhos. Requer Servidores e canais.",
+"Sync logins and passwords?\n\nServer passwords, SASL and NickServ logins, bouncer logins, channel keys and connect commands will be encrypted on this device with your sync code and uploaded, so your other devices can sign in by themselves.\n\nThe server can't read them, but anyone who has your sync code and can sign in to your account could. Only turn this on if your sync code is kept somewhere safe.": "Sincronizar logins e senhas?\n\nSenhas de servidor, logins SASL e NickServ, logins do bouncer, chaves de canal e comandos ao conectar serão criptografados neste dispositivo com seu código de sincronização e enviados, para que seus outros dispositivos entrem sozinhos.\n\nO servidor não consegue lê-los, mas qualquer pessoa com seu código de sincronização e acesso à sua conta conseguiria. Ative apenas se o seu código de sincronização estiver guardado em um lugar seguro.",
+"Never synced: the keys for encrypted bouncer history, client certificates, proxies, folders, sound files, window size, start-up and tray settings.": "Nunca sincronizados: as chaves do histórico criptografado do bouncer, certificados de cliente, proxies, pastas, arquivos de som, tamanho da janela e configurações de inicialização e da bandeja."
 }

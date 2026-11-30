@@ -862,5 +862,11 @@
 "Loading…": "Chargement…",
 "Couldn't load the release notes": "Impossible de charger les notes de version",
 "This release has no notes.": "Cette version n'a pas de notes.",
-"Scripting guide and API reference": "Guide de script et référence de l'API"
+"Scripting guide and API reference": "Guide de script et référence de l'API",
+"Logins and passwords are only synced if you turn that on.": "Les identifiants et mots de passe ne sont synchronisés que si vous l'activez.",
+"Network addresses, nicks, auto-join channels, favourites and per-channel settings.": "Adresses des réseaux, pseudos, salons rejoints automatiquement, favoris et réglages par salon.",
+"Logins and passwords": "Identifiants et mots de passe",
+"Server passwords, SASL and NickServ logins, bouncer logins, channel keys and connect commands, so your other devices sign in by themselves. Needs Servers and channels.": "Mots de passe des serveurs, identifiants SASL et NickServ, identifiants du bouncer, clés de salon et commandes de connexion, pour que vos autres appareils se connectent d'eux-mêmes. Nécessite Serveurs et salons.",
+"Sync logins and passwords?\n\nServer passwords, SASL and NickServ logins, bouncer logins, channel keys and connect commands will be encrypted on this device with your sync code and uploaded, so your other devices can sign in by themselves.\n\nThe server can't read them, but anyone who has your sync code and can sign in to your account could. Only turn this on if your sync code is kept somewhere safe.": "Synchroniser les identifiants et mots de passe ?\n\nLes mots de passe des serveurs, les identifiants SASL et NickServ, les identifiants du bouncer, les clés de salon et les commandes de connexion seront chiffrés sur cet appareil avec votre code de synchronisation puis envoyés, pour que vos autres appareils se connectent d'eux-mêmes.\n\nLe serveur ne peut pas les lire, mais quiconque possède votre code de synchronisation et peut se connecter à votre compte le pourrait. N'activez ceci que si votre code de synchronisation est conservé en lieu sûr.",
+"Never synced: the keys for encrypted bouncer history, client certificates, proxies, folders, sound files, window size, start-up and tray settings.": "Jamais synchronisés : les clés de l'historique chiffré du bouncer, les certificats client, les proxys, les dossiers, les fichiers son, la taille de la fenêtre, les réglages de démarrage et de la zone de notification."
 }

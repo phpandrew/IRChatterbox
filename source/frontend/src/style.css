@@ -965,6 +965,7 @@ body .stacked.compact .line.cont { padding-top: 0; }
 .sync-cat { align-items: flex-start; }
 .sync-cat > span { display: flex; flex-direction: column; gap: 1px; }
 .sync-cat .hint { margin: 0; }
+.sync-cat.dim { opacity: .5; }
 .sync-choice { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0 6px; }
 @media (max-width: 640px) { .sync-choice { grid-template-columns: 1fr; } }
 .sync-opt { border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }

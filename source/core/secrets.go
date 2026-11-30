@@ -213,3 +213,11 @@ func useSecretBackend(b secretBackend) {
 	secretsByServer = map[string]bool{}
 	secretsUnread = map[string]bool{}
 }
+
+// secretsUnreadFor: this server's passwords are in the credential store but couldn't be read
+// this time (so the copy in memory has blanks).
+func secretsUnreadFor(serverID string) bool {
+	secretsMu.Lock()
+	defer secretsMu.Unlock()
+	return secretsUnread[serverID]
+}

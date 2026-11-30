@@ -862,5 +862,11 @@
 "Loading…": "読み込み中…",
 "Couldn't load the release notes": "リリースノートを読み込めませんでした",
 "This release has no notes.": "このリリースにはノートがありません。",
-"Scripting guide and API reference": "スクリプトガイドと API リファレンス"
+"Scripting guide and API reference": "スクリプトガイドと API リファレンス",
+"Logins and passwords are only synced if you turn that on.": "ログイン情報とパスワードは、オンにした場合にのみ同期されます。",
+"Network addresses, nicks, auto-join channels, favourites and per-channel settings.": "ネットワークのアドレス、ニック、自動参加チャンネル、お気に入り、チャンネルごとの設定。",
+"Logins and passwords": "ログイン情報とパスワード",
+"Server passwords, SASL and NickServ logins, bouncer logins, channel keys and connect commands, so your other devices sign in by themselves. Needs Servers and channels.": "サーバーのパスワード、SASL と NickServ のログイン、バウンサーのログイン、チャンネルキー、接続時のコマンド。ほかのデバイスが自動でサインインできます。「サーバーとチャンネル」が必要です。",
+"Sync logins and passwords?\n\nServer passwords, SASL and NickServ logins, bouncer logins, channel keys and connect commands will be encrypted on this device with your sync code and uploaded, so your other devices can sign in by themselves.\n\nThe server can't read them, but anyone who has your sync code and can sign in to your account could. Only turn this on if your sync code is kept somewhere safe.": "ログイン情報とパスワードを同期しますか？\n\nサーバーのパスワード、SASL と NickServ のログイン、バウンサーのログイン、チャンネルキー、接続時のコマンドが、このデバイス上で同期コードを使って暗号化されてからアップロードされ、ほかのデバイスが自動でサインインできるようになります。\n\nサーバーはそれらを読めませんが、同期コードを持ち、あなたのアカウントにサインインできる人は読めます。同期コードを安全な場所に保管している場合にのみオンにしてください。",
+"Never synced: the keys for encrypted bouncer history, client certificates, proxies, folders, sound files, window size, start-up and tray settings.": "同期されないもの：暗号化されたバウンサー履歴の鍵、クライアント証明書、プロキシ、フォルダー、サウンドファイル、ウィンドウサイズ、起動とトレイの設定。"
 }

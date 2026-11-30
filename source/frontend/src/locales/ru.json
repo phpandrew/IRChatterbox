@@ -862,5 +862,11 @@
 "Loading…": "Загрузка…",
 "Couldn't load the release notes": "Не удалось загрузить примечания к выпуску",
 "This release has no notes.": "У этого выпуска нет примечаний.",
-"Scripting guide and API reference": "Руководство по скриптам и справочник API"
+"Scripting guide and API reference": "Руководство по скриптам и справочник API",
+"Logins and passwords are only synced if you turn that on.": "Логины и пароли синхронизируются, только если вы это включите.",
+"Network addresses, nicks, auto-join channels, favourites and per-channel settings.": "Адреса сетей, ники, каналы для автовхода, избранное и настройки каналов.",
+"Logins and passwords": "Логины и пароли",
+"Server passwords, SASL and NickServ logins, bouncer logins, channel keys and connect commands, so your other devices sign in by themselves. Needs Servers and channels.": "Пароли серверов, входы SASL и NickServ, входы в баунсер, ключи каналов и команды при подключении, чтобы другие устройства входили сами. Требует «Серверы и каналы».",
+"Sync logins and passwords?\n\nServer passwords, SASL and NickServ logins, bouncer logins, channel keys and connect commands will be encrypted on this device with your sync code and uploaded, so your other devices can sign in by themselves.\n\nThe server can't read them, but anyone who has your sync code and can sign in to your account could. Only turn this on if your sync code is kept somewhere safe.": "Синхронизировать логины и пароли?\n\nПароли серверов, входы SASL и NickServ, входы в баунсер, ключи каналов и команды при подключении будут зашифрованы на этом устройстве вашим кодом синхронизации и загружены, чтобы другие устройства входили сами.\n\nСервер не может их прочитать, но это сможет любой, у кого есть ваш код синхронизации и доступ к вашей учётной записи. Включайте, только если код синхронизации хранится в надёжном месте.",
+"Never synced: the keys for encrypted bouncer history, client certificates, proxies, folders, sound files, window size, start-up and tray settings.": "Никогда не синхронизируются: ключи зашифрованной истории баунсера, клиентские сертификаты, прокси, папки, звуковые файлы, размер окна, настройки запуска и трея."
 }

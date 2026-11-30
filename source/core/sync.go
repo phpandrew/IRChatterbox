@@ -1,7 +1,8 @@
 package core
 
 // Sync: settings shared between your devices, chosen by category (appearance, nick colours,
-// highlights, plugins…). Logins and passwords are never synced.
+// highlights, plugins…). Logins and passwords are synced only when "Logins and passwords"
+// is turned on (off by default, and only with "Servers and channels").
 //
 // Each device uploads its own file to the sync server (an irchatterbox.com account, or a
 // server of your own running the same account site) and reads everyone else's. A file is
@@ -77,7 +78,8 @@ var syncCategories = []SyncCategory{
 	{"chat", "Chat behaviour", "Inline media, link previews, joins and quits, quit message, auto-away", true},
 	{"shortcuts", "Shortcuts", "Text shortcuts like $shrug", true},
 	{"plugins", "Plugin settings", "Bot prefix, temperature converter, now playing, URL commands", true},
-	{"servers", "Servers and channels", "Network addresses, nicks, auto-join channels, favourites and per-channel settings. Logins and passwords are never synced: enter them on each device.", false},
+	{"servers", "Servers and channels", "Network addresses, nicks, auto-join channels, favourites and per-channel settings.", false},
+	{"logins", "Logins and passwords", "Server passwords, SASL and NickServ logins, bouncer logins, channel keys and connect commands, so your other devices sign in by themselves. Needs Servers and channels.", false},
 }
 
 // Settings fields synced per category. Anything not listed (folders, startup, tray,
@@ -148,6 +150,62 @@ func (ss syncServer) applyTo(s *ServerConfig) {
 	}
 	if s.ChannelOrder == nil {
 		s.ChannelOrder = []string{}
+	}
+}
+
+// syncLogin is what "Logins and passwords" adds to a synced server: everything needed to sign
+// in. Still never synced: the key that reads encrypted bouncer history, client certificates and
+// proxies (they belong to one device or one network setup).
+type syncLogin struct {
+	Password    string            `json:"password"`
+	AuthMethod  string            `json:"authMethod"`
+	AuthUser    string            `json:"authUser"`
+	AuthPass    string            `json:"authPass"`
+	BouncerUser string            `json:"bouncerUser"`
+	BouncerPass string            `json:"bouncerPass"`
+	Perform     []string          `json:"perform"`
+	ChannelKeys map[string]string `json:"channelKeys"` // lowercase channel → key
+}
+
+func toSyncLogin(s ServerConfig) syncLogin {
+	l := syncLogin{s.Password, s.AuthMethod, s.AuthUser, s.AuthPass, s.BouncerUser, s.BouncerPass, s.Perform, map[string]string{}}
+	if l.Perform == nil {
+		l.Perform = []string{}
+	}
+	for _, a := range s.AutoJoin {
+		if f := strings.Fields(a); len(f) > 1 {
+			l.ChannelKeys[lower(f[0])] = f[1]
+		}
+	}
+	return l
+}
+
+func (l syncLogin) empty() bool {
+	return l.Password == "" && l.AuthUser == "" && l.AuthPass == "" && l.BouncerUser == "" && l.BouncerPass == "" &&
+		len(l.Perform) == 0 && len(l.ChannelKeys) == 0 && (l.AuthMethod == "" || l.AuthMethod == "none")
+}
+
+func (l syncLogin) applyTo(s *ServerConfig) {
+	switch l.AuthMethod {
+	case "", "none", "sasl", "nickserv", "external":
+		s.AuthMethod = l.AuthMethod
+	}
+	s.Password, s.AuthUser, s.AuthPass = l.Password, l.AuthUser, l.AuthPass
+	s.BouncerUser, s.BouncerPass = l.BouncerUser, l.BouncerPass
+	s.Perform = l.Perform
+	if s.Perform == nil {
+		s.Perform = []string{}
+	}
+	for i, a := range s.AutoJoin {
+		f := strings.Fields(a)
+		if len(f) == 0 {
+			continue
+		}
+		if k := l.ChannelKeys[lower(f[0])]; k != "" && !strings.ContainsAny(k, " \r\n") {
+			s.AutoJoin[i] = f[0] + " " + k
+		} else {
+			s.AutoJoin[i] = f[0]
+		}
 	}
 }
 
@@ -521,6 +579,9 @@ func (a *App) syncTransport(sc SyncConfig) (syncTransport, error) {
 func syncCatOf(key string) string { c, _, _ := strings.Cut(key, "/"); return c }
 
 func (sc SyncConfig) catOn(cat string) bool {
+	if cat == "logins" && !sc.catOn("servers") {
+		return false // a login belongs to a synced server
+	}
 	if v, ok := sc.Categories[cat]; ok {
 		return v
 	}
@@ -638,6 +699,19 @@ func syncItemsOf(cfg Config, themes []Theme, st *syncState) map[string]json.RawM
 		for _, f := range cfg.Favourites {
 			if sk := local[f.Server]; sk != "" {
 				out["servers/"+sk+"/fav/"+lower(f.Buffer)] = mustJSON(f.Buffer)
+			}
+		}
+	}
+	if sc.catOn("logins") {
+		for _, s := range cfg.Servers {
+			// passwords that couldn't be read from the credential store this time would go out
+			// as blanks and wipe them on the other devices
+			// and a server with no login at all here (a new device) has nothing to offer: sending
+			// blanks could win over the device that has them
+			if sk := st.Servers[s.ID]; sk != "" && !secretsUnreadFor(s.ID) {
+				if l := toSyncLogin(s); !l.empty() {
+					out["logins/"+sk] = mustJSON(l)
+				}
 			}
 		}
 	}
@@ -991,7 +1065,15 @@ func (a *App) applySyncItems(st *syncState, changed map[string]bool) {
 	for k := range changed {
 		keys = append(keys, k)
 	}
-	sort.Strings(keys) // servers/<id> before servers/<id>/…
+	// servers/<id> before servers/<id>/…, and logins last, so a server that's new here
+	// exists before its login is filled in
+	sort.Slice(keys, func(i, j int) bool {
+		li, lj := strings.HasPrefix(keys[i], "logins/"), strings.HasPrefix(keys[j], "logins/")
+		if li != lj {
+			return lj
+		}
+		return keys[i] < keys[j]
+	})
 	var saveThemes []Theme
 	var dropThemes, dropServers []string
 	updatedServers := map[string]ServerConfig{}
@@ -1153,6 +1235,19 @@ func (a *App) applySyncItems(st *syncState, changed map[string]bool) {
 				for i := range c.Servers {
 					if c.Servers[i].ID == id {
 						ss.applyTo(&c.Servers[i])
+						updatedServers[id] = c.Servers[i]
+					}
+				}
+			case cat == "logins" && len(parts) == 2:
+				// a deletion never clears passwords here: the server going away does that
+				id := localID(parts[1])
+				var l syncLogin
+				if it.Del || id == "" || json.Unmarshal(it.V, &l) != nil {
+					continue
+				}
+				for i := range c.Servers {
+					if c.Servers[i].ID == id {
+						l.applyTo(&c.Servers[i])
 						updatedServers[id] = c.Servers[i]
 					}
 				}

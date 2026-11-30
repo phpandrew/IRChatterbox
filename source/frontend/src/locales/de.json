@@ -862,5 +862,11 @@
 "Loading…": "Wird geladen…",
 "Couldn't load the release notes": "Die Versionshinweise konnten nicht geladen werden",
 "This release has no notes.": "Für diese Version gibt es keine Hinweise.",
-"Scripting guide and API reference": "Skript-Anleitung und API-Referenz"
+"Scripting guide and API reference": "Skript-Anleitung und API-Referenz",
+"Logins and passwords are only synced if you turn that on.": "Anmeldedaten und Passwörter werden nur synchronisiert, wenn du das einschaltest.",
+"Network addresses, nicks, auto-join channels, favourites and per-channel settings.": "Netzwerkadressen, Nicks, automatisch betretene Channels, Favoriten und Einstellungen pro Channel.",
+"Logins and passwords": "Anmeldedaten und Passwörter",
+"Server passwords, SASL and NickServ logins, bouncer logins, channel keys and connect commands, so your other devices sign in by themselves. Needs Servers and channels.": "Serverpasswörter, SASL- und NickServ-Anmeldungen, Bouncer-Anmeldungen, Channel-Schlüssel und Befehle beim Verbinden, damit sich deine anderen Geräte selbst anmelden. Benötigt Server und Channels.",
+"Sync logins and passwords?\n\nServer passwords, SASL and NickServ logins, bouncer logins, channel keys and connect commands will be encrypted on this device with your sync code and uploaded, so your other devices can sign in by themselves.\n\nThe server can't read them, but anyone who has your sync code and can sign in to your account could. Only turn this on if your sync code is kept somewhere safe.": "Anmeldedaten und Passwörter synchronisieren?\n\nServerpasswörter, SASL- und NickServ-Anmeldungen, Bouncer-Anmeldungen, Channel-Schlüssel und Befehle beim Verbinden werden auf diesem Gerät mit deinem Sync-Code verschlüsselt und hochgeladen, damit sich deine anderen Geräte selbst anmelden.\n\nDer Server kann sie nicht lesen, aber wer deinen Sync-Code hat und sich in dein Konto einloggen kann, schon. Schalte das nur ein, wenn dein Sync-Code sicher aufbewahrt ist.",
+"Never synced: the keys for encrypted bouncer history, client certificates, proxies, folders, sound files, window size, start-up and tray settings.": "Nie synchronisiert: die Schlüssel für den verschlüsselten Bouncer-Verlauf, Client-Zertifikate, Proxys, Ordner, Sounddateien, Fenstergröße, Start- und Tray-Einstellungen."
 }

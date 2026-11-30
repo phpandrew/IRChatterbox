@@ -862,5 +862,11 @@
 "Loading…": "Wczytywanie…",
 "Couldn't load the release notes": "Nie udało się wczytać informacji o wersji",
 "This release has no notes.": "Ta wersja nie ma informacji.",
-"Scripting guide and API reference": "Przewodnik po skryptach i dokumentacja API"
+"Scripting guide and API reference": "Przewodnik po skryptach i dokumentacja API",
+"Logins and passwords are only synced if you turn that on.": "Loginy i hasła są synchronizowane tylko wtedy, gdy to włączysz.",
+"Network addresses, nicks, auto-join channels, favourites and per-channel settings.": "Adresy sieci, nicki, kanały dołączane automatycznie, ulubione i ustawienia kanałów.",
+"Logins and passwords": "Loginy i hasła",
+"Server passwords, SASL and NickServ logins, bouncer logins, channel keys and connect commands, so your other devices sign in by themselves. Needs Servers and channels.": "Hasła serwerów, logowania SASL i NickServ, logowania do bouncera, klucze kanałów i polecenia po połączeniu, aby inne urządzenia logowały się same. Wymaga opcji Serwery i kanały.",
+"Sync logins and passwords?\n\nServer passwords, SASL and NickServ logins, bouncer logins, channel keys and connect commands will be encrypted on this device with your sync code and uploaded, so your other devices can sign in by themselves.\n\nThe server can't read them, but anyone who has your sync code and can sign in to your account could. Only turn this on if your sync code is kept somewhere safe.": "Synchronizować loginy i hasła?\n\nHasła serwerów, logowania SASL i NickServ, logowania do bouncera, klucze kanałów i polecenia po połączeniu zostaną zaszyfrowane na tym urządzeniu Twoim kodem synchronizacji i wysłane, aby inne urządzenia logowały się same.\n\nSerwer nie może ich odczytać, ale każdy, kto ma Twój kod synchronizacji i może zalogować się na Twoje konto, mógłby. Włącz to tylko wtedy, gdy kod synchronizacji jest przechowywany w bezpiecznym miejscu.",
+"Never synced: the keys for encrypted bouncer history, client certificates, proxies, folders, sound files, window size, start-up and tray settings.": "Nigdy nie są synchronizowane: klucze do zaszyfrowanej historii bouncera, certyfikaty klienta, proxy, foldery, pliki dźwiękowe, rozmiar okna oraz ustawienia uruchamiania i zasobnika."
 }
