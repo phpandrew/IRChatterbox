@@ -75,11 +75,14 @@ func (c *Conn) answeredElsewhere(target string, since time.Time, prefix string, 
 }
 
 // answer sends a bot's reply to replyTo. build builds the lines (it may fetch something) and
-// returns none to say nothing. self: the trigger was typed on this device.
-func (p *Plugins) answer(c *Conn, replyTo string, self bool, build func() []string) {
+// returns none to say nothing. self: the trigger was typed on this device. heard: when the
+// trigger was read. Another device's answer counts from then, not from when this goroutine
+// starts: a phone waking up gets the trigger and the other device's answer in one burst, and
+// the answer could be noted before this goroutine runs.
+func (p *Plugins) answer(c *Conn, replyTo string, self bool, heard time.Time, build func() []string) {
 	prefix := p.app.store.Get().Plugins.BotPrefix
 	shared := !self && c.cfg.Bouncer != ""
-	start := time.Now()
+	start := heard
 	if shared {
 		time.Sleep(botWait())
 		if strings.TrimSpace(prefix) != "" && c.answeredElsewhere(replyTo, start, prefix, nil) {

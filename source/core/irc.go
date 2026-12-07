@@ -1431,6 +1431,10 @@ func (c *Conn) onMessage(m *Message, nick string, isMe bool, ts int64) {
 			} else {
 				c.noteOtherDevice(target, text) // lets this device's bots see they were beaten to it
 			}
+		} else {
+			// without echo-message the server never sends our own lines back, so this one
+			// came from another of our devices on the bouncer
+			c.noteOtherDevice(target, text)
 		}
 	}
 

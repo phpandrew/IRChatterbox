@@ -26,6 +26,7 @@ import (
 	"fmt"
 	"io"
 	"log"
+	"net"
 	"net/http"
 	"net/url"
 	"os"
@@ -35,6 +36,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"filippo.io/age"
@@ -503,7 +505,12 @@ func syncCall(api, method, op string, query url.Values, token string, in any, ou
 	}
 	resp, err := syncHTTP.Do(req)
 	if err != nil {
-		return fmt.Errorf("couldn't reach the sync server: %w", err)
+		log.Printf("sync: %s %s: %v", method, op, err)
+		var ne net.Error
+		if errors.As(err, &ne) && ne.Timeout() {
+			return errors.New("The sync server didn't answer in time. It will try again automatically.")
+		}
+		return errors.New("Couldn't reach the sync server. Check your internet connection; it will try again automatically.")
 	}
 	defer resp.Body.Close()
 	b, _ := io.ReadAll(io.LimitReader(resp.Body, 16<<20))
@@ -751,7 +758,12 @@ func (a *App) syncCycle() error {
 		return nil
 	}
 	st := a.loadSyncState()
+	a.syncPend.applyTo(st)
 	err := a.syncOnce(cfg, st)
+	// categories changed while this was talking to the server: keep them, and go again
+	if a.syncPend.applyTo(st) {
+		defer a.syncSoon()
+	}
 	st.LastError = ""
 	if err != nil {
 		st.LastError = err.Error()
@@ -1569,17 +1581,58 @@ func (a *App) enableSync(code string, cats map[string]bool, joining bool) {
 func (a *App) SyncSetCategories(cats map[string]bool) {
 	cats = cleanCats(cats)
 	old := a.store.Get().Sync
-	a.syncMu.Lock()
-	st := a.loadSyncState()
+	join := map[string]bool{}
 	for cat, on := range cats {
 		if on && !old.catOn(cat) {
-			st.JoinCats[cat] = true
+			join[cat] = true
 		}
 	}
-	st.Cursor = "" // read everything again: a newly chosen category needs the other devices' copies
-	a.saveSyncState(st)
-	a.syncMu.Unlock()
+	// A sync talking to a slow server holds syncMu for a while; this must not wait for it
+	// (on Android it would hold up every other call from the UI). The running sync picks the
+	// change up when it finishes; otherwise it's written now.
+	a.syncPend.add(join)
+	if a.syncMu.TryLock() {
+		st := a.loadSyncState()
+		if a.syncPend.applyTo(st) {
+			a.saveSyncState(st)
+		}
+		a.syncMu.Unlock()
+	}
 	a.store.Update(func(c *Config) { c.Sync.Categories = cats })
+}
+
+// syncPending holds category changes until the sync state can be written.
+type syncPending struct {
+	mu   sync.Mutex
+	join map[string]bool
+	set  bool
+}
+
+func (p *syncPending) add(join map[string]bool) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if p.join == nil {
+		p.join = map[string]bool{}
+	}
+	for k, v := range join {
+		p.join[k] = v
+	}
+	p.set = true
+}
+
+// applyTo moves pending changes into st (the caller saves it). Reports whether there were any.
+func (p *syncPending) applyTo(st *syncState) bool {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if !p.set {
+		return false
+	}
+	for k, v := range p.join {
+		st.JoinCats[k] = v
+	}
+	st.Cursor = "" // read everything again: a newly chosen category needs the other devices' copies
+	p.join, p.set = nil, false
+	return true
 }
 
 // SyncNow syncs straight away and returns the result.

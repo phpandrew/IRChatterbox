@@ -1039,3 +1039,12 @@ body.mobile .modal-head .st-search { width: 140px; }
 .cfm-body p { margin: 0 0 8px; }
 .cfm-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
 .cfm .btn.danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+
+/* upload progress above the message box (desktop) */
+#uploadStatus { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; padding: 6px 10px; border-radius: 8px; background: var(--bg-elev); border: 1px solid var(--border); border-left: 3px solid var(--accent); font-size: 13px; color: var(--text-muted); min-width: 0; }
+#uploadStatus.hidden { display: none; }
+#uploadStatus.ok { border-left-color: var(--success); color: var(--text); }
+#uploadStatus.error { border-left-color: var(--danger); color: var(--danger); }
+#uploadStatus .us-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#uploadStatus .us-spin { flex: none; width: 13px; height: 13px; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--accent) 30%, transparent); border-top-color: var(--accent); animation: usSpin .8s linear infinite; }
+@keyframes usSpin { to { transform: rotate(360deg); } }

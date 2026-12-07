@@ -25,7 +25,8 @@ type App struct {
 	store   *Store
 	plugins *Plugins
 
-	syncMu      sync.Mutex // one sync at a time (sync.go)
+	syncMu      sync.Mutex  // one sync at a time (sync.go)
+	syncPend    syncPending // category changes made while a sync was running (sync.go)
 	syncTimerMu sync.Mutex
 	syncTimer   *time.Timer
 	syncPolled  time.Time         // last focus-triggered check (SyncPoll)

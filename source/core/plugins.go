@@ -50,6 +50,7 @@ func (p *Plugins) ready(key string, secs int) bool {
 // OnMessage is called for every PRIVMSG in a channel or query, including ones I send.
 // replyTo is the channel, or the other person's nick in a query.
 func (p *Plugins) OnMessage(c *Conn, replyTo, nick, text string, self bool) {
+	heard := time.Now() // before anything later on the connection is read (see answer)
 	cfg := p.app.store.Get().Plugins
 	plain := strings.TrimSpace(stripFormatting(text))
 	if cfg.BotPrefix != "" && strings.HasPrefix(plain, strings.TrimSpace(cfg.BotPrefix)) {
@@ -60,7 +61,7 @@ func (p *Plugins) OnMessage(c *Conn, replyTo, nick, text string, self bool) {
 	if cfg.WeatherEnabled && ((self && cfg.WeatherFromMe) || (!self && cfg.WeatherFromOthers)) && channelAllowed(cfg.WeatherChannels, replyTo) {
 		if out := convertTemps(plain); out != "" {
 			if p.ready(c.cfg.ID+"|weather|"+lower(replyTo), cfg.WeatherCooldown) {
-				go p.answer(c, replyTo, self, func() []string { return []string{cfg.BotPrefix + out} })
+				go p.answer(c, replyTo, self, heard, func() []string { return []string{cfg.BotPrefix + out} })
 			}
 		}
 	}
@@ -74,7 +75,7 @@ func (p *Plugins) OnMessage(c *Conn, replyTo, nick, text string, self bool) {
 				c.info(replyTo, "info", m.Trigger+": used a moment ago, try again in a few seconds")
 			}
 		} else {
-			go p.answer(c, replyTo, self, func() []string {
+			go p.answer(c, replyTo, self, heard, func() []string {
 				np, err := getNowPlaying(m)
 				if err != nil {
 					if self {
@@ -103,7 +104,7 @@ func (p *Plugins) OnMessage(c *Conn, replyTo, nick, text string, self bool) {
 		}
 		uc := uc
 		uc.URL = strings.ReplaceAll(uc.URL, "{args}", url.QueryEscape(strings.TrimSpace(args)))
-		go p.answer(c, replyTo, self, func() []string {
+		go p.answer(c, replyTo, self, heard, func() []string {
 			lines, err := fetchURLCommand(uc)
 			if err != nil {
 				c.info(replyTo, "error", uc.Trigger+": "+err.Error())

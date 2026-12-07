@@ -2436,7 +2436,11 @@ export function showMenu(x, y, items, header, parent) {
 // separator. kind: nicklist, channel, query, status or message.
 async function withPluginItems(items, ctx) {
   let extra = null;
-  try { extra = await Go.PluginMenu(ctx); } catch { /* scripts off or not supported */ }
+  // Don't let a slow or stuck core hold the menu up: after a moment it opens without the
+  // script items rather than not at all.
+  try {
+    extra = await Promise.race([Go.PluginMenu(ctx), new Promise((r) => setTimeout(() => r(null), 400))]);
+  } catch { /* scripts off or not supported */ }
   if (!extra?.length) return items;
   const conv = (list) => list.map((it) => it.sep ? "-" : it.items ? [it.label, conv(it.items)] : [it.label, () => Go.RunPluginMenu(ctx, it.id)]);
   return items.length ? [...items, "-", ...conv(extra)] : conv(extra);
@@ -2675,6 +2679,25 @@ function insertLink(url) {
   input.focus();
 }
 
+// Upload progress. On the desktop it sits just above the message box, where you're looking
+// while you type; phones keep the toast at the top.
+let upTimer;
+function upStatus(msg, kind = "info", sticky = false) {
+  if (isMobile()) { toast(msg, kind, sticky); return; }
+  let bar = $("uploadStatus");
+  if (!bar) {
+    bar = document.createElement("div");
+    bar.id = "uploadStatus";
+    bar.setAttribute("aria-live", "polite");
+    $("composer").insertBefore(bar, $("composer").querySelector(".input-box"));
+  }
+  clearTimeout(upTimer);
+  bar.className = kind;
+  bar.innerHTML = (kind === "info" ? `<span class="us-spin"></span>` : "") + `<span class="us-t"></span>`;
+  bar.querySelector(".us-t").textContent = msg;
+  if (!sticky) upTimer = setTimeout(() => bar.classList.add("hidden"), kind === "error" ? 7000 : 3500);
+}
+
 function setUploading(delta) {
   uploading += delta;
   $("attachBtn").classList.toggle("busy", uploading > 0);
@@ -2689,19 +2712,19 @@ async function uploadFiles(files) {
     // say so straight away: shrinking a big camera photo takes a moment before the upload starts
     const which = list.length > 1 ? ` ${i + 1} of ${list.length}` : "";
     setUploading(1);
-    toast(`Preparing image${which}…`, "info", true);
+    upStatus(`Preparing image${which}…`, "info", true);
     if (f.type.startsWith("image/")) try { f = await shrinkForUpload(f); } catch {}
-    if (!UPLOAD_TYPES.includes(f.type)) { setUploading(-1); toast(`${f.name || "That file"}: only JPG, PNG, WebP and BMP images can be uploaded`, "error"); continue; }
-    if (f.size > UPLOAD_MAX) { setUploading(-1); toast(`${f.name || "That image"} is over 10 MB`, "error"); continue; }
-    toast(`Uploading image${which}…`, "info", true);
+    if (!UPLOAD_TYPES.includes(f.type)) { setUploading(-1); upStatus(`${f.name || "That file"}: only JPG, PNG, WebP and BMP images can be uploaded`, "error"); continue; }
+    if (f.size > UPLOAD_MAX) { setUploading(-1); upStatus(`${f.name || "That image"} is over 10 MB`, "error"); continue; }
+    upStatus(`Uploading image${which}…`, "info", true);
     try {
       const res = await Go.UploadImage(await readAsBase64(f));
       if (!res?.url) throw new Error("The upload didn't return a link.");
       insertLink(res.url);
       const days = res.expires ? Math.round((Date.parse(res.expires) - Date.now()) / 86400000) : 0;
-      toast(days > 0 ? `Image uploaded · link works for ${days} day${days === 1 ? "" : "s"}` : "Image uploaded", "ok");
+      upStatus(days > 0 ? `Image uploaded · link works for ${days} day${days === 1 ? "" : "s"}` : "Image uploaded", "ok");
     } catch (err) {
-      toast(String(err?.message ?? err ?? "The upload failed."), "error");
+      upStatus(String(err?.message ?? err ?? "The upload failed."), "error");
     } finally {
       setUploading(-1);
     }
@@ -2790,9 +2813,10 @@ function send() {
     Go.CanSendMultiline(srv.id, lines.length).then((one) => openPasteConfirm(lines, b.name, async (mode) => {
       if (!mode) { input.focus(); return; }
       if (mode === "link") {
-        toast(t("Uploading the paste…"), "");
+        upStatus(t("Uploading the paste…"), "info", true);
         const r = await Go.UploadPaste(text);
-        if (!r?.url) { toast(r?.error || t("Couldn't upload the paste"), "error"); input.focus(); return; }
+        if (!r?.url) { upStatus(r?.error || t("Couldn't upload the paste"), "error"); input.focus(); return; }
+        $("uploadStatus")?.classList.add("hidden");
         finishSend(srv, b, text, r.url);
         return;
       }

@@ -306,3 +306,32 @@ func TestBotsAnswerOthersOnceAcrossDevices(t *testing.T) {
 		}
 	}
 }
+
+// A phone waking up reads the trigger and the other device's answer in one burst, and a
+// bouncer connection without echo-message still shows the other device's answer: either way,
+// this device stays quiet.
+func TestBotsAnswerOthersOnceBurstAndNoEcho(t *testing.T) {
+	old := botWait
+	defer func() { botWait = old }()
+	botWait = func() time.Duration { return 200 * time.Millisecond }
+	for _, echo := range []bool{true, false} {
+		for i := 0; i < 20; i++ { // the race this guards against doesn't happen every time
+			c := hostileConn(t)
+			c.cfg.Bouncer = "soju"
+			if echo {
+				c.caps["echo-message"] = true
+			}
+			c.app.store.Update(func(cf *Config) {
+				cf.Plugins.WeatherEnabled, cf.Plugins.WeatherFromOthers, cf.Plugins.WeatherCooldown, cf.Plugins.BotPrefix = true, true, 0, "[Bot] "
+			})
+			c.handle(ParseMessage(":laura!u@h PRIVMSG #c :8C here"))
+			c.handle(ParseMessage(":me!u@h PRIVMSG #c :[Bot] 8 C = 46.4 F")) // straight after, no gap
+			time.Sleep(350 * time.Millisecond)
+			for len(c.out) > 0 {
+				if l := <-c.out; strings.Contains(l, "46.4 F") {
+					t.Fatalf("echo=%v: answered after another device already had: %q", echo, l)
+				}
+			}
+		}
+	}
+}
