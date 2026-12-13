@@ -32,17 +32,18 @@ const (
 )
 
 type backupFile struct {
-	App        string            `json:"app"` // "IRChatterbox"
-	Format     int               `json:"format"`
-	Version    string            `json:"version"`
-	Exported   string            `json:"exported"`
-	Servers    []ServerConfig    `json:"servers"`
-	Shortcuts  []Shortcut        `json:"shortcuts"`
-	Settings   Settings          `json:"settings"`
-	NickColors map[string]string `json:"nickColors"`
-	Plugins    PluginSettings    `json:"plugins"`
-	Themes     []Theme           `json:"themes"`
-	Secrets    *backupSecrets    `json:"secrets,omitempty"`
+	App         string            `json:"app"` // "IRChatterbox"
+	Format      int               `json:"format"`
+	Version     string            `json:"version"`
+	Exported    string            `json:"exported"`
+	Servers     []ServerConfig    `json:"servers"`
+	Shortcuts   []Shortcut        `json:"shortcuts"`
+	KeyBindings []KeyBinding      `json:"keyBindings,omitempty"`
+	Settings    Settings          `json:"settings"`
+	NickColors  map[string]string `json:"nickColors"`
+	Plugins     PluginSettings    `json:"plugins"`
+	Themes      []Theme           `json:"themes"`
+	Secrets     *backupSecrets    `json:"secrets,omitempty"`
 }
 
 // backupSecrets is the encrypted map of server ID → passwords.
@@ -95,12 +96,13 @@ func (a *App) ExportSettings(withPasswords bool, passphrase string) BackupResult
 	cfg := a.store.Get()
 	f := backupFile{
 		App: "IRChatterbox", Format: backupFormat, Version: appVersion,
-		Exported:   time.Now().UTC().Format(time.RFC3339),
-		Shortcuts:  cfg.Shortcuts,
-		Settings:   cfg.Settings,
-		NickColors: cfg.NickColors,
-		Plugins:    cfg.Plugins,
-		Themes:     a.store.Themes(),
+		Exported:    time.Now().UTC().Format(time.RFC3339),
+		Shortcuts:   cfg.Shortcuts,
+		KeyBindings: cfg.KeyBindings,
+		Settings:    cfg.Settings,
+		NickColors:  cfg.NickColors,
+		Plugins:     cfg.Plugins,
+		Themes:      a.store.Themes(),
 	}
 	// paths and per-install state stay behind
 	f.Settings.LogFolder = ""
@@ -234,6 +236,15 @@ func (a *App) ImportSettings(data, passphrase string) string {
 			}
 		}
 
+		if f.KeyBindings != nil {
+			clean := []KeyBinding{}
+			for _, b := range f.KeyBindings {
+				if b.Keys = normKeys(b.Keys); b.Keys != "" && strings.TrimSpace(b.Text) != "" && (b.Action == "command" || b.Action == "insert") && len(clean) < 200 {
+					clean = append(clean, b)
+				}
+			}
+			c.KeyBindings = clean
+		}
 		if f.Shortcuts != nil {
 			c.Shortcuts = f.Shortcuts
 		}

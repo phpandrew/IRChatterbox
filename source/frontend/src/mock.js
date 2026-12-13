@@ -23,6 +23,7 @@ const users = ["~DaveLegg", "~Neobond", "@Andrew", "@Caleo", "%ammali", "%bemis|
   .map((n) => ({ nick: n.replace(/^[~@%+]/, ""), prefix: /^[~@%+]/.test(n) ? n[0] : "", away: ["Hackerpcs", "kinghat", "Ryoken"].includes(n) }));
 
 const mockIcons = {};
+const mockExt = [{ id: "x0", name: "seen-bot.exe", path: "C:\\Users\\Andrew\\bots\\seen-bot.exe", enabled: true, running: false, error: "the program ended: exit status 1" }];
 const mockSync = {
   enabled: false, signedIn: false, email: "", server: "", lastSync: 0, lastError: "", devices: [],
   categories: { appearance: true, nickColors: true, highlights: true, notifications: true, chat: true, shortcuts: true, plugins: true, servers: false },
@@ -153,6 +154,19 @@ export const api = {
     if (!mode) delete cfg.channelJoins[k]; else cfg.channelJoins[k] = mode;
     setTimeout(() => emit("config", structuredClone(cfg)));
   },
+  LinkHistory: () => ({ logging: true, more: false, links: [
+    { url: "https://i.irchatterbox.com/k3x9Qa2mZp.webp", nick: "Laura", time: Date.now() - 3600e3, text: "desk setup https://i.irchatterbox.com/k3x9Qa2mZp.webp", self: false, count: 1 },
+    { url: "https://github.com/phpandrew/IRChatterbox/releases", nick: "Andrew", time: Date.now() - 86400e3, text: "new build is up https://github.com/phpandrew/IRChatterbox/releases", self: true, count: 3 },
+    { url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ", nick: "Caleo", time: Date.now() - 2 * 86400e3, text: "https://www.youtube.com/watch?v=dQw4w9WgXcQ", self: false, count: 1 },
+  ] }),
+  ExternalPlugins: () => mockExt,
+  AddExternalPlugin: () => { mockExt.push({ id: "x" + mockExt.length, name: "weather-bot.py", path: "C:\\Users\\Andrew\\bots\\weather-bot.py", enabled: true, running: true, error: "" }); return ""; },
+  SetExternalPluginEnabled: (id, on) => { const x = mockExt.find((e) => e.id === id); if (x) { x.enabled = on; x.running = on; } },
+  RemoveExternalPlugin: (id) => { const i = mockExt.findIndex((e) => e.id === id); if (i >= 0) mockExt.splice(i, 1); },
+  SaveKeyBindings: (l) => { cfg.keyBindings = l; },
+  ScriptKeys: () => ["F2"],
+  RunScriptKey: (s, b, k) => { console.log("script key", k, b); return true; },
+  SetServerBots: (s, off) => { const sv = cfg.servers.find((x) => x.id === s); if (sv) sv.noBotCommands = off; },
   SetServerJoins: (s, mode) => {
     const sv = cfg.servers.find((x) => x.id === s);
     if (sv) sv.joinsParts = mode;

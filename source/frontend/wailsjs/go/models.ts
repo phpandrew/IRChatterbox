@@ -422,6 +422,40 @@ export namespace core {
 	        this.dccPorts = source["dccPorts"];
 	    }
 	}
+	export class ExternalPlugin {
+	    id: string;
+	    name: string;
+	    path: string;
+	    enabled: boolean;
+	
+	    static createFrom(source: any = {}) {
+	        return new ExternalPlugin(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.id = source["id"];
+	        this.name = source["name"];
+	        this.path = source["path"];
+	        this.enabled = source["enabled"];
+	    }
+	}
+	export class KeyBinding {
+	    keys: string;
+	    action: string;
+	    text: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new KeyBinding(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.keys = source["keys"];
+	        this.action = source["action"];
+	        this.text = source["text"];
+	    }
+	}
 	export class Shortcut {
 	    trigger: string;
 	    text: string;
@@ -468,6 +502,7 @@ export namespace core {
 	    iconText?: string;
 	    letterIcon?: boolean;
 	    joinsParts?: string;
+	    noBotCommands?: boolean;
 	    proxyType?: string;
 	    proxyHost?: string;
 	    proxyPort?: number;
@@ -511,6 +546,7 @@ export namespace core {
 	        this.iconText = source["iconText"];
 	        this.letterIcon = source["letterIcon"];
 	        this.joinsParts = source["joinsParts"];
+	        this.noBotCommands = source["noBotCommands"];
 	        this.proxyType = source["proxyType"];
 	        this.proxyHost = source["proxyHost"];
 	        this.proxyPort = source["proxyPort"];
@@ -561,6 +597,8 @@ export namespace core {
 	    startView: StartBuffer;
 	    servers: ServerConfig[];
 	    shortcuts: Shortcut[];
+	    keyBindings: KeyBinding[];
+	    externalPlugins?: ExternalPlugin[];
 	    settings: Settings;
 	    nickColors: Record<string, string>;
 	    channelNotify?: Record<string, NotifyRule>;
@@ -580,6 +618,8 @@ export namespace core {
 	        this.startView = this.convertValues(source["startView"], StartBuffer);
 	        this.servers = this.convertValues(source["servers"], ServerConfig);
 	        this.shortcuts = this.convertValues(source["shortcuts"], Shortcut);
+	        this.keyBindings = this.convertValues(source["keyBindings"], KeyBinding);
+	        this.externalPlugins = this.convertValues(source["externalPlugins"], ExternalPlugin);
 	        this.settings = this.convertValues(source["settings"], Settings);
 	        this.nickColors = source["nickColors"];
 	        this.channelNotify = this.convertValues(source["channelNotify"], NotifyRule, true);
@@ -717,6 +757,52 @@ export namespace core {
 	    }
 	}
 	
+	export class ExternalPluginStatus {
+	    id: string;
+	    name: string;
+	    path: string;
+	    enabled: boolean;
+	    running: boolean;
+	    error: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new ExternalPluginStatus(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.id = source["id"];
+	        this.name = source["name"];
+	        this.path = source["path"];
+	        this.enabled = source["enabled"];
+	        this.running = source["running"];
+	        this.error = source["error"];
+	    }
+	}
+	
+	
+	export class LinkItem {
+	    url: string;
+	    nick: string;
+	    time: number;
+	    text: string;
+	    self: boolean;
+	    count: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new LinkItem(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.url = source["url"];
+	        this.nick = source["nick"];
+	        this.time = source["time"];
+	        this.text = source["text"];
+	        this.self = source["self"];
+	        this.count = source["count"];
+	    }
+	}
 	export class LinkPreview {
 	    url: string;
 	    title: string;
@@ -738,6 +824,40 @@ export namespace core {
 	        this.site = source["site"];
 	        this.error = source["error"];
 	    }
+	}
+	export class LinkResult {
+	    links: LinkItem[];
+	    more: boolean;
+	    logging: boolean;
+	
+	    static createFrom(source: any = {}) {
+	        return new LinkResult(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.links = this.convertValues(source["links"], LinkItem);
+	        this.more = source["more"];
+	        this.logging = source["logging"];
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
 	}
 	export class MenuContext {
 	    server: string;

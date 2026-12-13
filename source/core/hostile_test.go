@@ -335,3 +335,34 @@ func TestBotsAnswerOthersOnceBurstAndNoEcho(t *testing.T) {
 		}
 	}
 }
+
+// Bot commands can be turned off for one network: nothing answers there, a typed trigger is
+// sent as ordinary text, and other networks aren't affected.
+func TestBotsOffOnOneNetwork(t *testing.T) {
+	c := hostileConn(t)
+	c.app.store.Update(func(cf *Config) {
+		cf.Plugins.WeatherEnabled, cf.Plugins.WeatherFromOthers, cf.Plugins.WeatherFromMe, cf.Plugins.WeatherCooldown, cf.Plugins.BotPrefix = true, true, true, 0, "[Bot] "
+	})
+	answers := func() int {
+		time.Sleep(400 * time.Millisecond)
+		n := 0
+		for len(c.out) > 0 {
+			if strings.Contains(<-c.out, "[Bot]") {
+				n++
+			}
+		}
+		return n
+	}
+	c.handle(ParseMessage(":laura!u@h PRIVMSG #c :it is 40f out"))
+	if n := answers(); n != 1 {
+		t.Fatalf("bots on: %d answers, want 1", n)
+	}
+	c.cfg.NoBotCommands = true
+	c.handle(ParseMessage(":laura!u@h PRIVMSG #c :it is 41f out"))
+	if n := answers(); n != 0 {
+		t.Fatalf("bots off: %d answers, want 0", n)
+	}
+	if c.app.plugins.hidesTrigger(c, "!music") {
+		t.Fatal("a trigger was hidden on a network where bots are off")
+	}
+}

@@ -1,4 +1,5 @@
 import { Go, on, initApi, setTitle } from "./api.js";
+import { comboOf, isRecording } from "./keys.js";
 import { esc, ircToHtml, nickColor, iconLetters, baseNick, setNickOverrides, setNickContrast, findUrls, mediaFor, mentionRegex, nickListRegex, stripCodes, isLocalHost } from "./format.js";
 import { applyTheme, resolveTheme, setCustomThemes, onSystemThemeChange, systemIsDark } from "./themes.js";
 import logoUrl from "./assets/logo.png";
@@ -781,6 +782,7 @@ $("tree").addEventListener("contextmenu", (e) => {
     if (b.type === "server") return serverMenu(srv, e);
     const items = [];
     items.push([isFavourite(srv, b) ? "Remove from Favourites" : "Add to Favourites", () => toggleFavourite(srv, b)]);
+    items.push(["Links…", () => { select(srv.id, b.key); openLinks(); }]);
     if (b.type === "channel") {
       items.push(b.joined ? ["Leave channel", () => Go.SendInput(srv.id, b.name, "/part " + b.name)] : ["Rejoin", () => Go.SendInput(srv.id, b.name, "/join " + b.name)]);
     } else {
@@ -1422,6 +1424,47 @@ function openSearch(initial = "") {
   $("shQ").focus();
   if (initial) run();
 }
+// ---------- link history ----------
+// The links posted in the open channel or private chat, newest first (from its history log).
+async function openLinks() {
+  const srv = activeServer(), b = activeBuffer();
+  if (!srv || !b || b.type === "server") { toast("Open a channel or a private chat to see its links"); return; }
+  const el = openModal(`<div class="modal-head">Links in <span class="no-i18n" style="margin-left:6px">${esc(b.name)}</span><button class="icon-btn" data-x="1" style="margin-left:auto">✕</button></div>
+    <div class="cl-bar"><input type="text" id="lkQ" placeholder="Filter by link, nick or message">
+      <select id="lkKind"><option value="all">All links</option><option value="media">Images and video</option><option value="mine">Posted by me</option></select></div>
+    <div class="cl-status muted" id="lkStatus">Loading…</div>
+    <div class="sh-wrap"><div class="sh-list" id="lkList"></div></div>`, "lg links");
+  el.querySelector("[data-x]").onclick = closeOverlay;
+  const r = await Go.LinkHistory(srv.id, b.name);
+  if (!$("lkList")) return;
+  const all = (r?.links || []).map((l) => ({ ...l, media: !!mediaFor(l.url) }));
+  const fmt = (ms) => new Date(ms).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+  let shown = [];
+  const draw = () => {
+    const q = $("lkQ").value.trim().toLowerCase(), kind = $("lkKind").value;
+    shown = all.filter((l) => (kind === "all" || (kind === "media" ? l.media : l.self)) &&
+      (!q || l.url.toLowerCase().includes(q) || l.nick.toLowerCase().includes(q) || l.text.toLowerCase().includes(q)));
+    $("lkStatus").textContent = !all.length
+      ? (r?.logging ? t("No links have been posted here yet.") : t("History is turned off, so there are no links to show. Turn it on in Settings → General."))
+      : shown.length === all.length ? (r.more ? t("Newest {0} links", all.length) : t("{0} links", all.length)) : t("{0} of {1} links", shown.length, all.length);
+    $("lkList").innerHTML = shown.map((l, i) => `<div class="lk-row" data-i="${i}">
+      <div class="lk-main"><a href="#" class="lk-url no-i18n" data-open="1" title="${esc(l.url)}">${esc(l.url)}</a>${l.media ? `<span class="lk-tag">Media</span>` : ""}${l.count > 1 ? `<span class="lk-tag no-i18n">×${l.count}</span>` : ""}</div>
+      <div class="lk-meta no-i18n"><b style="color:${nickColor(l.nick)}">${esc(l.nick)}</b> · ${esc(fmt(l.time))}${l.text.trim() !== l.url ? ` · <span class="lk-text">${esc(l.text)}</span>` : ""}</div>
+      <button class="btn sm" data-copy="1">Copy</button></div>`).join("");
+  };
+  $("lkList").onclick = (e) => {
+    const row = e.target.closest(".lk-row");
+    if (!row) return;
+    const l = shown[+row.dataset.i];
+    if (e.target.closest("[data-copy]")) { navigator.clipboard.writeText(l.url); toast("Link copied", "ok"); return; }
+    if (e.target.closest("[data-open]")) { e.preventDefault(); Go.OpenURL(l.url); }
+  };
+  $("lkQ").addEventListener("input", draw);
+  $("lkKind").addEventListener("change", draw);
+  draw();
+  $("lkQ").focus();
+}
+
 async function showSearchContext(h) {
   const box = $("shCtx");
   box.classList.remove("hidden");
@@ -2867,6 +2910,7 @@ function clientCommand(srv, b, text) {
   switch (cmd.toLowerCase()) {
     case "/clear": b.lines = []; renderChat(); return true;
     case "/settings": openSettings(); return true;
+    case "/links": openLinks(); return true;
     case "/reload": setTimeout(() => Go.PluginCommands().then((l) => { pluginCommands = l || []; }), 500); return false;
     case "/theme": {
       if (!arg) { addLine(srv, b, { t: Date.now(), type: "info", kind: "help", text: "Usage: /theme auto|light|dark|<theme name>" }); return true; }
@@ -2911,6 +2955,7 @@ $("findInput").addEventListener("input", () => {
 $("findInput").addEventListener("keydown", (e) => { if (e.key === "Escape") closeFind(); });
 $("findAll").addEventListener("click", () => { const q = $("findInput").value.trim(); closeFind(); openSearch(q); });
 $("findBtn").onclick = openFind;
+$("linksBtn").onclick = openLinks;
 $("findClose").onclick = closeFind;
 
 // ---------- quick switcher ----------
@@ -2950,6 +2995,39 @@ function openSwitcher() {
   inp.focus();
 }
 $("jumpBtn").onclick = openSwitcher;
+
+// ---------- key bindings ----------
+// Settings → Shortcuts bindings first, then keys that plugins bound (bind() in JavaScript,
+// alias F2 in mIRC scripts). Caught on the way down, so a binding beats the built-in use of
+// the same keys below. Not while a dialog is open: the keys belong to it.
+let scriptKeys = new Set();
+const loadScriptKeys = () => Go.ScriptKeys().then((l) => { scriptKeys = new Set(l || []); });
+function runKeyBinding(kb) {
+  const srv = activeServer(), b = activeBuffer();
+  if (kb.action === "insert") {
+    const a = input.selectionStart ?? input.value.length, z = input.selectionEnd ?? a;
+    input.value = input.value.slice(0, a) + kb.text + input.value.slice(z);
+    input.selectionStart = input.selectionEnd = a + kb.text.length;
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    input.focus();
+    return;
+  }
+  if (!srv) { toast("Connect to a server to use this key binding", "error"); return; }
+  Go.SendInput(srv.id, b && b.type !== "server" ? b.name : "", kb.text);
+}
+window.addEventListener("keydown", (e) => {
+  if (e.repeat || isRecording() || isMobile()) return;
+  const keys = comboOf(e);
+  if (!keys || !$("overlay").classList.contains("hidden") || document.querySelector(".cfm-back")) return;
+  const kb = (S.cfg?.keyBindings || []).find((x) => x.keys === keys);
+  if (kb) { e.preventDefault(); e.stopImmediatePropagation(); runKeyBinding(kb); return; }
+  if (scriptKeys.has(keys)) {
+    const srv = activeServer(), b = activeBuffer();
+    if (!srv) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    Go.RunScriptKey(srv.id, b && b.type !== "server" ? b.name : "", keys);
+  }
+}, true);
 
 // ---------- global keys ----------
 document.addEventListener("keydown", (e) => {
@@ -3219,6 +3297,8 @@ async function boot() {
     if (bar) bar.style.width = d.pct + "%";
   });
   Go.PluginCommands().then((list) => { pluginCommands = list || []; });
+  loadScriptKeys();
+  on("scriptkeys", (l) => { scriptKeys = new Set(l || []); });
   on("config", (cfg) => {
     S.cfg = cfg;
     for (const sc of cfg?.servers || []) if (S.byId[sc.id]) S.byId[sc.id].cfg = sc;

@@ -1048,3 +1048,31 @@ body.mobile .modal-head .st-search { width: 140px; }
 #uploadStatus .us-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #uploadStatus .us-spin { flex: none; width: 13px; height: 13px; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--accent) 30%, transparent); border-top-color: var(--accent); animation: usSpin .8s linear infinite; }
 @keyframes usSpin { to { transform: rotate(360deg); } }
+
+/* Settings → Plugins: which networks the bots run on */
+.net-checks { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 6px; }
+
+/* Settings → Shortcuts: key bindings */
+.kb-row { display: grid; grid-template-columns: 170px 150px 1fr 30px; gap: 8px; align-items: center; margin-bottom: 8px; }
+.kb-row .kb-keys { font-family: var(--mono, ui-monospace, monospace); font-weight: 600; justify-content: center; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kb-row .kb-keys.empty { font-family: inherit; font-weight: 400; color: var(--text-muted); }
+.kb-row .kb-keys.rec { border-color: var(--accent); color: var(--accent); font-family: inherit; }
+.kb-note { grid-column: 1 / -1; font-size: 12px; color: var(--text-muted); margin-top: -4px; }
+.kb-note.bad { color: var(--danger); }
+.kb-row input, .kb-row select { min-width: 0; width: 100%; background: var(--bg-input); border: 1px solid var(--border); border-radius: 7px; padding: 6px 9px; outline: none; color: inherit; }
+.kb-row input:focus, .kb-row select:focus { border-color: var(--accent); }
+
+/* link history */
+.lk-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; align-items: center; padding: 9px 20px; border-bottom: 1px solid color-mix(in srgb, var(--border) 60%, transparent); }
+.lk-main { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.lk-url { color: var(--accent); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.lk-tag { flex: none; font-size: 11px; padding: 1px 6px; border-radius: 999px; background: var(--bg-input); border: 1px solid var(--border); color: var(--text-muted); }
+.lk-meta { grid-column: 1; font-size: 12.5px; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lk-row .btn { grid-column: 2; grid-row: 1 / span 2; }
+
+/* Settings → Plugins: external plugin programs */
+.xp-row { display: grid; grid-template-columns: minmax(0, 1fr) auto 30px; gap: 2px 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid color-mix(in srgb, var(--border) 60%, transparent); }
+.xp-state { font-size: 12.5px; color: var(--text-muted); text-align: right; }
+.xp-state.ok { color: var(--success); }
+.xp-state.bad { color: var(--danger); }
+.xp-path { grid-column: 1 / -1; font-size: 12px; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-left: 2px; }

@@ -24,6 +24,7 @@ type Plugins struct {
 	cooldown map[string]time.Time
 	scripts  []*script
 	mirc     *mircEngine
+	ext      *extManager // external plugin programs (extplugins.go)
 }
 
 // OnJoin is kept for the IRC layer; it's just a "join" plugin event.
@@ -34,6 +35,7 @@ func (p *Plugins) OnJoin(c *Conn, channel, nick string, self bool) {
 func NewPlugins(a *App) *Plugins {
 	p := &Plugins{app: a, cooldown: map[string]time.Time{}}
 	p.mirc = newMircEngine(p)
+	p.ext = newExtManager(p)
 	return p
 }
 
@@ -50,6 +52,9 @@ func (p *Plugins) ready(key string, secs int) bool {
 // OnMessage is called for every PRIVMSG in a channel or query, including ones I send.
 // replyTo is the channel, or the other person's nick in a query.
 func (p *Plugins) OnMessage(c *Conn, replyTo, nick, text string, self bool) {
+	if c.cfg.NoBotCommands {
+		return // bot commands are off on this network
+	}
 	heard := time.Now() // before anything later on the connection is read (see answer)
 	cfg := p.app.store.Get().Plugins
 	plain := strings.TrimSpace(stripFormatting(text))
@@ -127,7 +132,10 @@ func (p *Plugins) OnMessage(c *Conn, replyTo, nick, text string, self bool) {
 
 // hidesTrigger reports whether text, typed by me, is a command whose trigger is set to stay
 // out of the channel: it isn't sent, and the command runs as if it had been.
-func (p *Plugins) hidesTrigger(text string) bool {
+func (p *Plugins) hidesTrigger(c *Conn, text string) bool {
+	if c.cfg.NoBotCommands {
+		return false // the command won't run here, so the text is sent as typed
+	}
 	cfg := p.app.store.Get().Plugins
 	plain := strings.TrimSpace(stripFormatting(text))
 	word, _, _ := strings.Cut(plain, " ")

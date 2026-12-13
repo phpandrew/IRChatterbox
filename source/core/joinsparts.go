@@ -49,6 +49,28 @@ func cleanIconText(s string) string {
 	return string(out)
 }
 
+// SetServerBots turns bot commands and replies off (or back on) for one network.
+func (a *App) SetServerBots(server string, off bool) {
+	found := false
+	a.store.Update(func(c *Config) {
+		for i := range c.Servers {
+			if c.Servers[i].ID == server {
+				c.Servers[i].NoBotCommands = off
+				found = true
+				return
+			}
+		}
+	})
+	if !found {
+		return
+	}
+	a.mu.Lock()
+	if c, ok := a.conns[server]; ok {
+		c.cfg.NoBotCommands = off
+	}
+	a.mu.Unlock()
+}
+
 // SetServerJoins sets joins/parts/quits for a whole server: "show", "hide" or "" (as in Settings).
 func (a *App) SetServerJoins(server, mode string) {
 	if mode != "show" && mode != "hide" {

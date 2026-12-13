@@ -59,6 +59,10 @@ type ServerConfig struct {
 	// joins, parts and quits on this server: "" = as in Settings, "show" or "hide"
 	JoinsParts string `json:"joinsParts,omitempty"`
 
+	// bot commands and replies (temperature, now playing, URL commands, scripts' message
+	// handlers) are off on this network (Settings → Plugins)
+	NoBotCommands bool `json:"noBotCommands,omitempty"`
+
 	// proxy (proxy.go): "" / none | socks5 | http
 	ProxyType string `json:"proxyType,omitempty"`
 	ProxyHost string `json:"proxyHost,omitempty"`
@@ -246,12 +250,17 @@ type StartBuffer struct {
 }
 
 type Config struct {
-	Window     WindowState       `json:"window"`
-	StartView  StartBuffer       `json:"startView"`
-	Servers    []ServerConfig    `json:"servers"`
-	Shortcuts  []Shortcut        `json:"shortcuts"`
-	Settings   Settings          `json:"settings"`
-	NickColors map[string]string `json:"nickColors"`
+	Window    WindowState    `json:"window"`
+	StartView StartBuffer    `json:"startView"`
+	Servers   []ServerConfig `json:"servers"`
+	Shortcuts []Shortcut     `json:"shortcuts"`
+	// key combinations that run a command or type text (keys.go)
+	KeyBindings []KeyBinding `json:"keyBindings"`
+	// programs run as plugins. Only ever added through AddExternalPlugin (file chooser plus a
+	// confirmation): not part of backups, sync or SavePlugins.
+	ExternalPlugins []ExternalPlugin  `json:"externalPlugins,omitempty"`
+	Settings        Settings          `json:"settings"`
+	NickColors      map[string]string `json:"nickColors"`
 
 	// per-channel notification settings, keyed "serverID/lowercase buffer" (chanotify.go)
 	ChannelNotify map[string]NotifyRule `json:"channelNotify,omitempty"`

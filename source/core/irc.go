@@ -572,7 +572,7 @@ func (c *Conn) Say(target, text string, viaPlugin bool) {
 		c.info(target, "error", "Not connected")
 		return
 	}
-	if !viaPlugin && c.app.plugins.hidesTrigger(text) {
+	if !viaPlugin && c.app.plugins.hidesTrigger(c, text) {
 		c.app.plugins.OnMessage(c, target, c.Nick(), text, true) // run it without sending it
 		return
 	}

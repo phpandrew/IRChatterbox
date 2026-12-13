@@ -35,6 +35,7 @@ type script struct {
 	regMu    sync.RWMutex // handlers, commands and menus: written by on()/command()/menu(), which a script may call from a handler
 	handlers map[string][]goja.Callable
 	commands map[string]goja.Callable // lower-case command name → handler
+	keys     map[string]goja.Callable // normalised key combination ("Ctrl+F2") → handler
 	jobs     chan job
 	done     chan struct{}
 
@@ -69,6 +70,8 @@ var scriptsUnavailable string
 func (p *Plugins) pluginDir() string { return filepath.Join(p.app.store.dir, "plugins") }
 
 func (p *Plugins) LoadScripts() string {
+	defer func() { p.app.emitUI("scriptkeys", p.app.ScriptKeys()) }() // the keys plugins bound may have changed
+	defer p.ext.restart()                                             // external plugins reload with the scripts
 	// stop the old generation
 	p.mu.Lock()
 	old := p.scripts
@@ -131,12 +134,20 @@ func (p *Plugins) LoadScripts() string {
 // Emit sends an event to every script listening for it. target is the channel or query
 // the event belongs to (what reply() answers to); data becomes the event object.
 func (p *Plugins) Emit(event string, c *Conn, target string, data map[string]any) {
-	if !p.app.store.Get().Plugins.ScriptsEnabled {
+	scriptsOn := p.app.store.Get().Plugins.ScriptsEnabled
+	extOn := p.ext.wants(event)
+	if !scriptsOn && !extOn {
 		return
 	}
-	p.mu.Lock()
-	scripts := append([]*script(nil), p.scripts...)
-	p.mu.Unlock()
+	if c != nil && c.cfg.NoBotCommands && (event == "message" || event == "action" || event == "notice") {
+		return // bots are off on this network: plugins don't hear what's said there
+	}
+	var scripts []*script
+	if scriptsOn {
+		p.mu.Lock()
+		scripts = append([]*script(nil), p.scripts...)
+		p.mu.Unlock()
+	}
 	if data == nil {
 		data = map[string]any{}
 	}
@@ -148,12 +159,15 @@ func (p *Plugins) Emit(event string, c *Conn, target string, data map[string]any
 	if target != "" {
 		data["target"] = target
 	}
+	if extOn {
+		p.ext.dispatch(event, data) // first: it copies the event out before any script can change it
+	}
 	for _, s := range scripts {
 		for _, fn := range s.handlersFor(event) {
 			s.enqueue(job{fn: fn, args: []any{data}, conn: c, target: target})
 		}
 	}
-	if p.mirc.nEvents.Load() > 0 {
+	if scriptsOn && p.mirc.nEvents.Load() > 0 {
 		p.mirc.dispatch(event, c, target, data)
 	}
 }
@@ -172,7 +186,7 @@ func (p *Plugins) hasHandlers(event string) bool {
 // RunCommand runs a /command registered by a plugin. Returns false if none matches.
 func (p *Plugins) RunCommand(c *Conn, buffer, name, args string) bool {
 	if !p.app.store.Get().Plugins.ScriptsEnabled {
-		return false
+		return p.ext.runCommand(c, buffer, name, args)
 	}
 	if p.mirc.runAlias(c, buffer, name, args) {
 		return true
@@ -191,7 +205,7 @@ func (p *Plugins) RunCommand(c *Conn, buffer, name, args string) bool {
 			return true
 		}
 	}
-	return false
+	return p.ext.runCommand(c, buffer, name, args)
 }
 
 // PluginCommands lists commands registered by plugins (for /help and completion).
@@ -205,6 +219,7 @@ func (a *App) PluginCommands() []string {
 		}
 	}
 	out = append(out, a.plugins.mirc.aliasNames()...)
+	out = append(out, a.plugins.ext.commandNames()...)
 	sort.Strings(out)
 	return out
 }
@@ -299,7 +314,7 @@ func (s *script) saveStore() {
 func (p *Plugins) newScript(name, src string) (*script, error) {
 	s := &script{
 		p: p, name: name, vm: goja.New(),
-		handlers: map[string][]goja.Callable{}, commands: map[string]goja.Callable{},
+		handlers: map[string][]goja.Callable{}, commands: map[string]goja.Callable{}, keys: map[string]goja.Callable{},
 		jobs: make(chan job, 256), done: make(chan struct{}), timers: map[int64]*time.Timer{},
 		storePath: filepath.Join(p.pluginDir(), "data", strings.TrimSuffix(name, ".js")+".json"),
 		store:     map[string]any{},
@@ -339,6 +354,19 @@ func (p *Plugins) newScript(name, src string) (*script, error) {
 		}
 		s.regMu.Lock()
 		s.commands[name] = fn
+		s.regMu.Unlock()
+		return goja.Undefined()
+	})
+
+	// bind("Ctrl+F2", function (e) { … }): runs when that key combination is pressed.
+	vm.Set("bind", func(call goja.FunctionCall) goja.Value {
+		keys := normKeys(call.Argument(0).String())
+		fn, ok := goja.AssertFunction(call.Argument(1))
+		if !ok || keys == "" {
+			panic(vm.NewTypeError(`bind(keys, function): keys is a function key such as "F2" or "Shift+F5", or a key with Ctrl or Alt such as "Ctrl+Alt+G"`))
+		}
+		s.regMu.Lock()
+		s.keys[keys] = fn
 		s.regMu.Unlock()
 		return goja.Undefined()
 	})
@@ -679,6 +707,23 @@ func (s *script) commandFor(name string) (goja.Callable, bool) {
 	defer s.regMu.RUnlock()
 	fn, ok := s.commands[strings.ToLower(name)]
 	return fn, ok
+}
+
+func (s *script) keyFor(keys string) (goja.Callable, bool) {
+	s.regMu.RLock()
+	defer s.regMu.RUnlock()
+	fn, ok := s.keys[keys]
+	return fn, ok
+}
+
+func (s *script) keyList() []string {
+	s.regMu.RLock()
+	defer s.regMu.RUnlock()
+	out := make([]string, 0, len(s.keys))
+	for k := range s.keys {
+		out = append(out, k)
+	}
+	return out
 }
 
 func (s *script) menuList() []jsMenu {

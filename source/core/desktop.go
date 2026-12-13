@@ -194,6 +194,7 @@ func (a *App) ToggleFullscreen() {
 
 func (a *App) shutdown(ctx context.Context) {
 	stopTray()
+	a.plugins.ext.stopAll() // external plugin programs end with the app
 	msg := a.store.Get().Settings.QuitMessage
 	a.mu.Lock()
 	conns := make([]*Conn, 0, len(a.conns))

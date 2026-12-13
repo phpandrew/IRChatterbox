@@ -13,6 +13,7 @@ const REPO = "https://github.com/phpandrew/IRChatterbox";
 import { S, closeOverlay, applySettings, reloadConfig, toast } from "./main.js";
 import { esc, nickColor, iconLetters, safeColor } from "./format.js";
 import { notesToHtml } from "./notesmd.js";
+import { comboOf, setRecording, RESERVED, BUILTIN as KEY_BUILTIN } from "./keys.js";
 import { LANGUAGES, setLanguage, t } from "./i18n.js";
 import { THEME_VARS, BUILTIN, allThemes, applyTheme, getTheme, resolveTheme, setCustomThemes, themeOptions, onSystemThemeChange } from "./themes.js";
 
@@ -642,6 +643,7 @@ export function openSettings(startTab) {
   const set = structuredClone(S.cfg.settings);
   const plug = structuredClone(S.cfg.plugins);
   const shortcuts = structuredClone(S.cfg.shortcuts || []);
+  const keyBinds = structuredClone(S.cfg.keyBindings || []);
   plug.urlCommands ||= [];
   plug.music ||= { enabled: true, trigger: "!music", source: "auto", cooldown: 10, format: "Now playing: {np}", npFormat: "is listening to {np}" };
   const m = open(`<div class="modal-head"><div class="grow">Settings<div class="modal-sub">Customize your IRC experience.</div></div><input type="search" id="stSearch" class="st-search" placeholder="${esc(t("Search settings"))}" aria-label="${esc(t("Search settings"))}" autocomplete="off" spellcheck="false"><button class="icon-btn" id="stX">✕</button></div>
@@ -662,13 +664,19 @@ export function openSettings(startTab) {
     if (!searching) collect();
     const err = await Go.SaveSettings(set);
     await Go.SavePlugins(plug);
+    for (const srv of S.servers) {
+      const off = !!botsOff[srv.cfg.id];
+      if (off !== !!srv.cfg.noBotCommands) { await Go.SetServerBots(srv.cfg.id, off); srv.cfg.noBotCommands = off; }
+    }
     await Go.SaveShortcuts(shortcuts.filter((x) => x.trigger.trim() && x.text));
+    await Go.SaveKeyBindings(keyBinds.filter((x) => x.keys && x.text.trim()));
     await reloadConfig();
     closeOverlay();
     toast(err || "Settings saved", err ? "error" : "ok");
   };
 
   const body = $("stBody");
+  const botsOff = Object.fromEntries(S.servers.map((srv) => [srv.cfg.id, !!srv.cfg.noBotCommands])); // per network, saved with the rest
   const soundPicker = (id, value) => `<div style="display:flex;gap:8px">
         <select id="${id}" style="flex:1">
           <option value="">None</option>
@@ -1280,7 +1288,51 @@ export function openSettings(startTab) {
       <p class="hint" style="margin:0 0 12px">Type a shortcut in any message and it's replaced with its text, e.g. <code>$shrug</code> → <code>¯\\_(ツ)_/¯</code>. It expands when you press space or send, and typing <code>$</code> shows the list. The text can also be a command like <code>/me waves</code>. You can also manage shortcuts with <code>/shortcut add $name text</code>.</p>
       <div class="sc-row muted" style="font-size:11.5px;font-weight:700"><span>SHORTCUT</span><span>REPLACED WITH</span><span></span></div>
       <div id="scList"></div>
-      <button class="btn sm" id="scAdd">+ Add shortcut</button>`);
+      <button class="btn sm" id="scAdd">+ Add shortcut</button>`) + card("Key bindings", "Press a key combination to run a command or type some text.", `
+      <p class="hint" style="margin:0 0 6px">Use a function key (F2, Shift+F5) or any key with Ctrl or Alt (Ctrl+Alt+J).</p>
+      <p class="hint" style="margin:0 0 12px">Run command sends the text as if you typed it in the window you're in: a command like /join #help, a script's command or a plain message. Type text puts it in the message box without sending. Scripts can bind keys too.</p>
+      <div class="kb-row muted" style="font-size:11.5px;font-weight:700"><span>KEYS</span><span>WHAT IT DOES</span><span>TEXT</span><span></span></div>
+      <div id="kbList"></div>
+      <button class="btn sm" id="kbAdd">+ Add key binding</button>`, "desktop-only");
+    const drawKeys = () => {
+      $("kbList").innerHTML = keyBinds.map((kb, i) => {
+        const dup = kb.keys && keyBinds.findIndex((x) => x.keys === kb.keys) !== i;
+        return `<div class="kb-row" data-k="${i}">
+        <button class="btn sm kb-keys ${kb.keys ? "" : "empty"}" data-rec="${i}"><span class="no-i18n">${esc(kb.keys)}</span>${kb.keys ? "" : "Click, then press keys"}</button>
+        <select data-kf="action"><option value="command" ${kb.action !== "insert" ? "selected" : ""}>Run command</option><option value="insert" ${kb.action === "insert" ? "selected" : ""}>Type text</option></select>
+        <input data-kf="text" value="${esc(kb.text)}" placeholder="/join #help">
+        <button class="icon-btn" data-krm="${i}" title="Remove">✕</button>
+        ${dup ? `<div class="kb-note bad">These keys are already used above</div>` : KEY_BUILTIN[kb.keys] ? `<div class="kb-note">Takes over from: <b>${esc(KEY_BUILTIN[kb.keys])}</b></div>` : ""}</div>`;
+      }).join("");
+    };
+    drawKeys();
+    let stopRec = null;
+    const record = (i, btn) => {
+      stopRec?.();
+      btn.classList.add("rec"); btn.textContent = t("Press keys…");
+      setRecording(true);
+      const onKey = (e) => {
+        if (!document.body.contains(btn)) { stopRec(); return; } // the tab or Settings was closed meanwhile
+        e.preventDefault(); e.stopImmediatePropagation();
+        if (e.key === "Escape") { stopRec(); return; }
+        const keys = comboOf(e);
+        if (!keys) return; // a modifier on its own, or a key that can't be bound: keep waiting
+        if (RESERVED.has(keys)) { toast(t("{0} is used for copying, pasting and undo, so it can't be changed", keys), "error"); return; }
+        keyBinds[i].keys = keys;
+        stopRec();
+      };
+      stopRec = () => { window.removeEventListener("keydown", onKey, true); setRecording(false); stopRec = null; if ($("kbList")) drawKeys(); };
+      window.addEventListener("keydown", onKey, true);
+    };
+    $("kbList").addEventListener("click", (e) => {
+      const rec = e.target.closest("[data-rec]");
+      if (rec) { record(+rec.dataset.rec, rec); return; }
+      if (e.target.dataset.krm) { stopRec?.(); keyBinds.splice(+e.target.dataset.krm, 1); drawKeys(); }
+    });
+    const kbEdit = (e) => { const row = e.target.closest("[data-k]"); if (row && e.target.dataset.kf) keyBinds[+row.dataset.k][e.target.dataset.kf] = e.target.value; };
+    $("kbList").addEventListener("input", kbEdit);
+    $("kbList").addEventListener("change", kbEdit);
+    $("kbAdd").onclick = () => { keyBinds.push({ keys: "", action: "command", text: "" }); drawKeys(); const b = $("kbList").querySelectorAll("[data-rec]"); record(keyBinds.length - 1, b[b.length - 1]); };
     const draw = () => {
       $("scList").innerHTML = shortcuts.map((sc, i) => `<div class="sc-row" data-i="${i}">
         <input class="trig" data-f="trigger" value="${esc(sc.trigger)}" placeholder="$name">
@@ -1303,7 +1355,10 @@ export function openSettings(startTab) {
     body.innerHTML = card("Bot replies", "Applies to every automatic reply below.", `
       <div class="fgrid">
         ${field("Bot reply prefix", text("pPrefix", plug.botPrefix, "[Bot] "), "Put in front of every automatic reply. Messages starting with it are never answered (prevents bot loops).")}
-      </div>`) + card("Temperature converter", "Replies with a °C ⇄ °F conversion when a message mentions a temperature.", `
+      </div>
+      ${S.servers.length ? `<div class="field" style="margin-top:12px"><label>Networks the bots run on</label></div>
+      <div class="net-checks">${S.servers.map((srv, i) => `<label class="check"><input type="checkbox" id="pNet${i}" data-net="${esc(srv.cfg.id)}" ${botsOff[srv.cfg.id] ? "" : "checked"}><span class="no-i18n">${esc(srv.cfg.name || srv.cfg.host)}</span></label>`).join("")}</div>
+      <div class="hint">On a network that's turned off, nothing below answers and scripts don't react to messages. Commands you type yourself still work.</div>` : ""}`) + card("Temperature converter", "Replies with a °C ⇄ °F conversion when a message mentions a temperature.", `
       ${check("pW", plug.weatherEnabled, "Enabled")}
       <div class="indent">
         ${check("pWMe", plug.weatherFromMe, "For my own messages")}
@@ -1339,7 +1394,11 @@ export function openSettings(startTab) {
       ${check("pScripts", plug.scriptsEnabled, "Run JavaScript (.js) and mIRC (.mrc) scripts from the plugins folder")}
       <div style="display:flex;gap:8px;margin-top:8px"><button class="btn sm desktop-only" id="pOpen">Open data folder</button><button class="btn sm" id="pReload">Reload plugins</button><span class="muted" id="pReloadOut" style="align-self:center;font-size:12px"></span></div>
       <div style="margin-top:12px"><a href="#" id="pGuide" style="font-weight:600">Scripting guide and API reference</a></div>
-      <div class="hint" style="margin-top:6px">See <code>plugins/_example.js</code> for the JavaScript API (on, reply, say, httpGet…) and <code>plugins/_example.mrc</code> for mIRC scripts. Type <code>/reload</code> after changing a file.</div>`, "desktop-only");
+      <div class="hint" style="margin-top:6px">See <code>plugins/_example.js</code> for the JavaScript API (on, reply, say, httpGet…) and <code>plugins/_example.mrc</code> for mIRC scripts. Type <code>/reload</code> after changing a file.</div>`, "desktop-only") +
+      card("External plugins", "Programs in any language that IRChatterbox runs as plugins.", `
+      <p class="hint" style="margin:0 0 12px">A program you add here is started with IRChatterbox and gets the same events and abilities as a script. <b>It isn't sandboxed: it can read your files and use the network like any other program on this computer, so only add ones you wrote or trust.</b> Changes here take effect straight away.</p>
+      <div id="xpList"></div>
+      <div style="display:flex;gap:8px;margin-top:8px;align-items:center"><button class="btn sm" id="xpAdd">+ Add a program…</button><a href="#" id="xpGuide">How to write one</a></div>`, "desktop-only");
     const drawUc = () => {
       $("ucList").innerHTML = plug.urlCommands.map((u, i) => `
         <div class="urlcmd" data-i="${i}">
@@ -1386,6 +1445,33 @@ export function openSettings(startTab) {
     };
     $("pOpen").onclick = () => Go.OpenDataFolder();
     $("pGuide").onclick = (e) => { e.preventDefault(); Go.OpenURL("https://irchatterbox.com/scripting.html"); };
+    $("xpGuide").onclick = (e) => { e.preventDefault(); Go.OpenURL("https://irchatterbox.com/scripting.html#external"); };
+    const drawXp = async () => {
+      const list = (await Go.ExternalPlugins()) || [];
+      if (!$("xpList")) return;
+      $("xpList").innerHTML = list.length ? list.map((x) => `<div class="xp-row" data-id="${esc(x.id)}">
+        <label class="check"><input type="checkbox" data-xon="1" ${x.enabled ? "checked" : ""}><span class="no-i18n" title="${esc(x.path)}">${esc(x.name)}</span></label>
+        <span class="xp-state ${x.running ? "ok" : x.enabled ? "bad" : ""}">${x.running ? "Running" : x.enabled ? `Not running: <span class="no-i18n">${esc(x.error || "")}</span>` : "Off"}</span>
+        <button class="icon-btn" data-xrm="1" title="Remove">✕</button>
+        <div class="xp-path no-i18n">${esc(x.path)}</div></div>`).join("") : `<div class="muted" style="font-size:13px">No programs added.</div>`;
+    };
+    drawXp();
+    $("xpList").addEventListener("change", async (e) => {
+      const row = e.target.closest("[data-id]");
+      if (row && e.target.dataset.xon) { await Go.SetExternalPluginEnabled(row.dataset.id, e.target.checked); setTimeout(drawXp, 400); }
+    });
+    $("xpList").addEventListener("click", async (e) => {
+      const row = e.target.closest("[data-id]");
+      if (!row || !e.target.closest("[data-xrm]")) return;
+      if (!(await askConfirm({ title: "Remove this program?", body: "It's stopped and taken off the list. The file itself isn't deleted.", ok: "Remove", danger: true }))) return;
+      await Go.RemoveExternalPlugin(row.dataset.id);
+      drawXp();
+    });
+    $("xpAdd").onclick = async () => {
+      const err = await Go.AddExternalPlugin(); // the file chooser and the "run this program?" question are the system's own
+      if (err) toast(err, "error");
+      setTimeout(drawXp, 400);
+    };
     $("pReload").onclick = async () => ($("pReloadOut").textContent = await Go.ReloadPlugins());
   }
 
@@ -1511,6 +1597,7 @@ export function openSettings(startTab) {
     if (has("mImg")) { set.inlineImages = on("mImg"); set.inlineYouTube = on("mYt"); set.inlineVideos = on("mVid"); set.linkPreviews = on("mLinks"); }
     if (has("dFolder")) { set.dccFolder = val("dFolder"); set.dccAddress = val("dAddr"); set.dccPorts = val("dPorts"); }
     if (has("uHost")) { set.uploadHost = $("uHost").value; set.imgurClientId = val("uImgur"); set.catboxUserHash = val("uCatbox"); set.uploadURL = val("uURL"); }
+    body.querySelectorAll("[data-net]").forEach((x) => { botsOff[x.dataset.net] = !x.checked; });
     if (has("pPrefix")) {
       plug.botPrefix = $("pPrefix").value; plug.weatherEnabled = on("pW"); plug.weatherFromMe = on("pWMe"); plug.weatherFromOthers = on("pWOthers");
       plug.weatherChannels = val("pWChans").split(/[\s,]+/).filter(Boolean); plug.weatherCooldown = parseInt(val("pWCd")) || 0;

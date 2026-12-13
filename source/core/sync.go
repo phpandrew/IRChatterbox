@@ -120,6 +120,7 @@ type syncServer struct {
 	IconText       string   `json:"iconText"`
 	LetterIcon     bool     `json:"letterIcon"`
 	JoinsParts     string   `json:"joinsParts"`
+	NoBotCommands  bool     `json:"noBotCommands,omitempty"`
 }
 
 func toSyncServer(s ServerConfig) syncServer {
@@ -128,7 +129,7 @@ func toSyncServer(s ServerConfig) syncServer {
 		aj = append(aj, strings.Fields(a + " ")[0]) // channel keys are passwords: not synced
 	}
 	return syncServer{s.Name, s.Host, s.Port, s.TLS, s.Nick, s.AltNick, s.Username, s.Realname, s.AutoConnect, aj, s.RememberChans,
-		s.Encoding, s.ChannelOrder, s.Bouncer, s.BouncerNetwork, s.IconText, s.LetterIcon, s.JoinsParts}
+		s.Encoding, s.ChannelOrder, s.Bouncer, s.BouncerNetwork, s.IconText, s.LetterIcon, s.JoinsParts, s.NoBotCommands}
 }
 
 func (ss syncServer) applyTo(s *ServerConfig) {
@@ -143,6 +144,7 @@ func (ss syncServer) applyTo(s *ServerConfig) {
 	s.AutoConnect, s.RememberChans, s.Encoding, s.ChannelOrder = ss.AutoConnect, ss.RememberChans, ss.Encoding, ss.ChannelOrder
 	s.Bouncer, s.BouncerNetwork = ss.Bouncer, ss.BouncerNetwork
 	s.IconText, s.LetterIcon, s.JoinsParts = cleanIconText(ss.IconText), ss.LetterIcon, ss.JoinsParts
+	s.NoBotCommands = ss.NoBotCommands
 	s.AutoJoin = []string{}
 	for _, ch := range ss.AutoJoin {
 		if k := keys[lower(ch)]; k != "" {
