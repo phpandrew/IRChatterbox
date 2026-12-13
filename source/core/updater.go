@@ -130,6 +130,14 @@ func fetchLatestRelease() (UpdateInfo, error) {
 		}
 	}
 	info.Available = info.assetURL != "" && compareVersions(info.Latest, appVersion) > 0
+	if info.Available {
+		// everything since the version running now, not only since the release before the latest
+		base := ""
+		if versionTagRe.MatchString(appVersion) {
+			base = "v" + appVersion
+		}
+		info.Notes = notesWithCommits(rel.Body, base, fetchCompare)
+	}
 	info.Manual = manualUpdate
 	return info, nil
 }
