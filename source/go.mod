@@ -7,8 +7,8 @@ require (
 	fyne.io/systray v1.12.2
 	git.sr.ht/~jackmordaunt/go-toast/v2 v2.0.3
 	github.com/dop251/goja v0.0.0-20261016120441-313b6b662e53
-	github.com/wailsapp/wails/v2 v2.17.2
-	github.com/zalando/go-keyring v0.2.8
+	github.com/wailsapp/wails/v2 v2.17.3
+	github.com/zalando/go-keyring v0.2.9
 	golang.org/x/image v0.49.0
 	golang.org/x/net v0.65.0
 	golang.org/x/sys v0.51.0
