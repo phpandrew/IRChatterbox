@@ -1,6 +1,7 @@
 // Notification sounds. Built-in sounds ship with the app; "file:<path>" plays any
 // .wav/.mp3/.ogg/.m4a on your PC (read through the Go side, cached after the first play).
 import { Go } from "./api.js";
+import { os } from "./platform.js";
 import chime from "./assets/sounds/chime.wav";
 import ping from "./assets/sounds/ping.wav";
 import pop from "./assets/sounds/pop.wav";
@@ -26,6 +27,9 @@ export async function playSound(spec, volume = 70) {
     url = fileCache[path] ??= await Go.GetSoundData(path);
   }
   if (!url) return;
+  if (os === "linux" && urls[spec]) {
+    url = fileCache[spec] ??= URL.createObjectURL(await (await fetch(url)).blob());
+  }
   const a = new Audio(url);
   a.volume = Math.max(0, Math.min(1, (volume ?? 70) / 100));
   a.play().catch(() => {});
