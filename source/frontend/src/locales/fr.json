@@ -424,6 +424,7 @@
 "Shows “Andrew is typing…” in clients that support it, on servers that allow it.": "Affiche « Andrew est en train d'écrire… » dans les clients compatibles, sur les serveurs qui l'autorisent.",
 "Shrunk to fit 1500×1500 and saved as WebP. Links work for 7 days, then the image is deleted. Anyone with the link can see it.": "Réduite à 1500×1500 et enregistrée en WebP. Les liens fonctionnent 7 jours, puis l'image est supprimée. Toute personne ayant le lien peut la voir.",
 "Side by side": "Côte à côte",
+"Sidebar font size": "Taille de police des barres latérales",
 "Sidebars": "Barres latérales",
 "Single": "Simple",
 "Skip this version": "Ignorer cette version",

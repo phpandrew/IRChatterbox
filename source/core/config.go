@@ -140,6 +140,7 @@ type Settings struct {
 	TimeFormat       string   `json:"timeFormat"` // 24h | 12h
 	ShowSeconds      bool     `json:"showSeconds"`
 	FontSize         int      `json:"fontSize"`
+	SidebarFontSize  float64  `json:"sidebarFontSize"`
 	FontFamily       string   `json:"fontFamily"`
 	Logging          bool     `json:"logging"`
 	HistoryLines     int      `json:"historyLines"`
@@ -329,7 +330,7 @@ func defaultConfig() Config {
 			Theme: "auto", LightTheme: "Light", DarkTheme: "Dark",
 			HighlightWords: []string{}, Notifications: true, NotifyPMs: true, NotifyList: []string{}, NotifyFriends: true, SendTyping: true,
 			InlineImages: true, InlineYouTube: true, InlineVideos: true, ShowJoinsParts: true,
-			TimeFormat: "24h", FontSize: 14, Logging: true, HistoryLines: 200, LogMaxLines: 10000,
+			TimeFormat: "24h", FontSize: 14, SidebarFontSize: 13.5, Logging: true, HistoryLines: 200, LogMaxLines: 10000,
 			ShowUserList: true, QuitMessage: "IRChatterbox", ConfirmOnClose: true, MarkerLine: true, NickContrast: true, Ignore: []string{},
 			AutoUpdateCheck: true, TrayIcon: true, FlashOnPing: true, PasteWarnLines: 5,
 			AutoAwayMinutes: 15, AutoAwayMessage: "Away from keyboard",

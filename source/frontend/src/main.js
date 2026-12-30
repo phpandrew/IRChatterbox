@@ -3149,6 +3149,7 @@ export function applySettings() {
   const set = S.cfg.settings;
   const root = document.documentElement.style;
   root.setProperty("--fs", (set.fontSize || 14) + "px");
+  root.setProperty("--side-fs", (set.sidebarFontSize || 13.5) + "px");
   root.setProperty("--chat-font", set.fontFamily ? `"${set.fontFamily}", var(--font)` : "var(--theme-chat-font, var(--font))");
   setNickOverrides(S.cfg.nickColors);
   const theme = resolveTheme(set);

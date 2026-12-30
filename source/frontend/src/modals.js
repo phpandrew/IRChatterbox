@@ -698,6 +698,7 @@ export function openSettings(startTab) {
         ${field("Time format", `<select id="gTime"><option value="24h">24-hour</option><option value="12h" ${set.timeFormat === "12h" ? "selected" : ""}>12-hour</option></select>`)}
         <div class="field"><label>&nbsp;</label>${check("gSec", set.showSeconds, "Show seconds")}</div>
         ${field("Font size", text("gFs", set.fontSize, "14", "number"))}
+        <div class="m-hide">${field("Sidebar font size", text("gSideFs", set.sidebarFontSize, "13.5", "number"))}</div>
         ${field("Chat font", text("gFont", set.fontFamily, "Segoe UI (default) — e.g. Cascadia Mono, Consolas"))}
       </div>
       <div class="set-sep"></div>
@@ -1566,7 +1567,7 @@ export function openSettings(startTab) {
     if (searching) return; // the page shows search results, not this tab's fields
     const has = (id) => !!$(id);
     if (has("gTime")) {
-      set.timeFormat = $("gTime").value; set.showSeconds = on("gSec"); set.fontSize = parseInt(val("gFs")) || 14;
+      set.timeFormat = $("gTime").value; set.showSeconds = on("gSec"); set.fontSize = parseInt(val("gFs")) || 14; set.sidebarFontSize = parseFloat(val("gSideFs")) || 13.5;
       set.fontFamily = val("gFont"); set.showJoinsParts = on("gJoins"); set.compactMode = on("gCompact"); set.nickBrackets = on("gBrackets"); set.hideNickModes = !on("gModes"); set.tabNoColon = !on("gTabColon"); set.markerLine = on("gMarker");
       set.logging = on("gLog"); set.historyLines = parseInt(val("gHist")) || 0;
       set.textLogs = on("gTxt"); set.logFolder = val("gFolder"); set.logMaxLines = Math.max(0, parseInt(val("gMax")) || 0); set.quitMessage = val("gQuit");

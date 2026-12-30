@@ -424,6 +424,7 @@
 "Shows “Andrew is typing…” in clients that support it, on servers that allow it.": "対応クライアントと、許可されているサーバーで「Andrew が入力中…」と表示します。",
 "Shrunk to fit 1500×1500 and saved as WebP. Links work for 7 days, then the image is deleted. Anyone with the link can see it.": "1500×1500 に収まるよう縮小し、WebP で保存されます。リンクは 7 日間有効で、その後画像は削除されます。リンクを知っている人なら誰でも閲覧できます。",
 "Side by side": "左右に並べる",
+"Sidebar font size": "サイドバーの文字サイズ",
 "Sidebars": "サイドバー",
 "Single": "シングル",
 "Skip this version": "このバージョンをスキップ",

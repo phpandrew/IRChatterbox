@@ -424,6 +424,7 @@
 "Shows “Andrew is typing…” in clients that support it, on servers that allow it.": "在支持此功能的客户端和允许此功能的服务器上，显示“Andrew 正在输入…”。",
 "Shrunk to fit 1500×1500 and saved as WebP. Links work for 7 days, then the image is deleted. Anyone with the link can see it.": "缩小至 1500×1500 以内并保存为 WebP。链接有效期 7 天，之后图片会被删除。任何拥有链接的人都能看到。",
 "Side by side": "左右并排",
+"Sidebar font size": "侧边栏字体大小",
 "Sidebars": "侧边栏",
 "Single": "单个",
 "Skip this version": "跳过此版本",
